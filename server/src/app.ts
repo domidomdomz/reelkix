@@ -1,5 +1,8 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import fastifyStatic from "@fastify/static";
 import { sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Db } from "./shared/db/client.js";
@@ -11,6 +14,7 @@ export interface AppOptions {
   corsOrigin: string;
   db?: Db;
   catalogue?: CatalogueService;
+  localUploadsDir?: string;
 }
 
 export function buildApp(options: AppOptions): FastifyInstance {
@@ -49,6 +53,16 @@ export function buildApp(options: AppOptions): FastifyInstance {
 
   if (options.catalogue) {
     registerCatalogueRoutes(app, options.catalogue);
+  }
+
+  if (options.localUploadsDir) {
+    const uploadsRoot = path.resolve(options.localUploadsDir);
+    mkdirSync(uploadsRoot, { recursive: true });
+    void app.register(fastifyStatic, {
+      root: uploadsRoot,
+      prefix: "/uploads/",
+      decorateReply: false,
+    });
   }
 
   return app;
