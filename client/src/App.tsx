@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { CataloguePage } from "./pages/CataloguePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
+import { ScanPage } from "./pages/ScanPage";
 
 export function App() {
   return (
@@ -11,11 +12,18 @@ export function App() {
           <Link to="/" className="text-lg font-bold tracking-tight">
             reelkix
           </Link>
+          <Link
+            to="/scan"
+            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+          >
+            Scan Item
+          </Link>
         </nav>
       </header>
       <main className="min-h-screen">
         <Routes>
           <Route path="/" element={<CataloguePage />} />
+          <Route path="/scan" element={<ScanPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

@@ -1,6 +1,6 @@
 # reelkix
 
-**reelkix** is a mobile-first web application for a sneaker and apparel shop. Customers can browse the public catalogue, search and filter items, and (in upcoming phases) scan photos with AI Vision to receive shareable quotations with unique IDs and QR codes.
+**reelkix** is a mobile-first web application for a sneaker and apparel shop. Customers can browse the public catalogue, search and filter items, scan photos with AI Vision to identify items and match them against the catalogue, and (in upcoming phases) receive shareable quotations with unique IDs and QR codes.
 
 ## Monorepo Layout
 
@@ -70,9 +70,18 @@ This builds `@reelkix/shared` and starts both the Fastify API server and the Vit
 ## Local URLs
 
 - **Client (Catalogue UI):** http://localhost:5173
+- **AI Vision Scan Page:** http://localhost:5173/scan (or click **Scan Item** in the header)
 - **API Health Check:** http://localhost:3000/api/health
 - **API Readiness Check (DB):** http://localhost:3000/api/health/ready
 - **Products Endpoint:** http://localhost:3000/api/products
+- **Vision Scan Endpoint:** `POST http://localhost:3000/api/vision/scan` (`multipart/form-data`, field `image`)
+
+## Using AI Vision Scan Locally
+
+1. Start the app with `npm run dev` and open http://localhost:5173/scan (or click **Scan Item** in the top navigation bar).
+2. By default, `server/.env.example` sets `VISION_PROVIDER=mock`, which returns a deterministic mock identification without requiring an API key.
+3. To use real Google Gemini Vision, set `VISION_PROVIDER=gemini` and `GEMINI_API_KEY=<your-key>` in `server/.env` and restart the dev server.
+4. **Camera vs. Gallery:** Live camera capture (`getUserMedia`) works on `http://localhost:5173` on desktop and over HTTPS on mobile devices (e.g., via an HTTPS tunnel). If camera access is unavailable or denied, use **Choose from Gallery** to upload a photo.
 
 ## Verification Commands
 

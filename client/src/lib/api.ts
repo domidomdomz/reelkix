@@ -1,9 +1,11 @@
 import {
   productListResponseSchema,
   productSchema,
+  scanResponseSchema,
   type Product,
   type ProductListQuery,
   type ProductListResponse,
+  type ScanResponse,
 } from "@reelkix/shared";
 
 const baseUrl = import.meta.env.VITE_API_URL ?? "";
@@ -30,4 +32,40 @@ export async function fetchProducts(
 export async function fetchProduct(id: string, signal?: AbortSignal): Promise<Product | null> {
   const body = await getJson(`/api/products/${encodeURIComponent(id)}`, signal);
   return body === null ? null : productSchema.parse(body);
+}
+
+export async function scanImage(image: Blob, signal?: AbortSignal): Promise<ScanResponse> {
+  const formData = new FormData();
+  formData.append("image", image, "scan.jpg");
+
+  const response = await fetch(`${baseUrl}/api/vision/scan`, {
+    method: "POST",
+    body: formData,
+    signal,
+  });
+
+  if (response.status === 429) {
+    throw new Error("Too many scans. Please try again later.");
+  }
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const errorBody: unknown = await response.json();
+      if (
+        typeof errorBody === "object" &&
+        errorBody !== null &&
+        "message" in errorBody &&
+        typeof errorBody.message === "string"
+      ) {
+        message = errorBody.message;
+      }
+    } catch {
+      // Ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+
+  const body: unknown = await response.json();
+  return scanResponseSchema.parse(body);
 }
