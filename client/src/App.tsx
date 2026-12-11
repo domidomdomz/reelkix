@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { CataloguePage } from "./pages/CataloguePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
+import { QuotationPage } from "./pages/QuotationPage";
 import { ScanPage } from "./pages/ScanPage";
 
 export function App() {
@@ -25,6 +26,7 @@ export function App() {
           <Route path="/" element={<CataloguePage />} />
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/q/:code" element={<QuotationPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { QUOTATION_STATUSES } from "../constants.js";
 import { productCategorySchema } from "./product.js";
 
 export const CONFIDENCE_LEVELS = ["high", "medium", "low"] as const;
@@ -23,8 +24,15 @@ export const scanMatchSchema = z.object({
 });
 export type ScanMatch = z.infer<typeof scanMatchSchema>;
 
+export const scanQuotationSchema = z.object({
+  code: z.string().min(1),
+  status: z.enum(QUOTATION_STATUSES),
+});
+export type ScanQuotation = z.infer<typeof scanQuotationSchema>;
+
 export const scanResponseSchema = z.object({
   identification: visionResultSchema,
   match: scanMatchSchema.nullable(),
+  quotation: scanQuotationSchema,
 });
 export type ScanResponse = z.infer<typeof scanResponseSchema>;

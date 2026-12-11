@@ -258,7 +258,7 @@ export function ScanPage() {
             </div>
           )}
 
-          <div className="border-t border-neutral-200 pt-4">
+          <div className="space-y-4 border-t border-neutral-200 pt-4">
             {scanState.data.match ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -269,7 +269,7 @@ export function ScanPage() {
                 </div>
                 <Link
                   to={`/products/${scanState.data.match.productId}`}
-                  className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900"
                 >
                   View Product
                 </Link>
@@ -287,6 +287,25 @@ export function ScanPage() {
                 </Link>
               </div>
             )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-neutral-50 p-4">
+              <div>
+                <p className="text-sm font-semibold text-neutral-900">
+                  Want a quotation for this item?
+                </p>
+                <p className="text-xs text-neutral-600">
+                  {scanState.data.quotation.status === "QUOTED"
+                    ? "View your price quote, QR code, and shareable summary."
+                    : "Get a shareable quotation code and QR code for a manual quote from reelkix."}
+                </p>
+              </div>
+              <Link
+                to={`/q/${encodeURIComponent(scanState.data.quotation.code)}`}
+                className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
+              >
+                Get Quotation
+              </Link>
+            </div>
           </div>
         </div>
       )}

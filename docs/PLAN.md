@@ -111,14 +111,16 @@ reelkix/
 ## Task 1.1: Root Monorepo Tooling
 
 **Files:**
+
 - Create: `package.json`, `tsconfig.base.json`, `eslint.config.js`, `.prettierrc.json`
 - Modify: none (`.gitignore` already exists)
 
 **Interfaces:**
+
 - Consumes: nothing
 - Produces: root scripts `build`, `build:shared`, `dev`, `typecheck`, `lint`, `test`, `format`. Workspace list starts as `["shared"]` and grows in Tasks 1.3 and 1.7.
 
-- [ ] **Step 1: Write root `package.json`**
+- [ ] **Step 1: Write root** `package.json`
 
 ```json
 {
@@ -149,7 +151,7 @@ npm install -D typescript eslint @eslint/js typescript-eslint eslint-plugin-reac
 
 Expected: `package-lock.json` is created and `node_modules/` is populated. Exit code `0`.
 
-- [ ] **Step 3: Write `tsconfig.base.json`**
+- [ ] **Step 3: Write** `tsconfig.base.json`
 
 ```json
 {
@@ -169,7 +171,7 @@ Expected: `package-lock.json` is created and `node_modules/` is populated. Exit 
 }
 ```
 
-- [ ] **Step 4: Write `eslint.config.js`**
+- [ ] **Step 4: Write** `eslint.config.js`
 
 ```js
 import js from "@eslint/js";
@@ -189,7 +191,7 @@ export default tseslint.config(
 );
 ```
 
-- [ ] **Step 5: Write `.prettierrc.json`**
+- [ ] **Step 5: Write** `.prettierrc.json`
 
 ```json
 {
@@ -215,16 +217,18 @@ git commit -m "chore: scaffold npm workspaces and lint tooling"
 ## Task 1.2: Shared Contracts Package
 
 **Files:**
+
 - Create: `shared/package.json`, `shared/tsconfig.json`, `shared/tsconfig.build.json`, `shared/src/constants.ts`, `shared/src/schemas/product.ts`, `shared/src/index.ts`
 - Test: `shared/src/schemas/product.test.ts`
 
 **Interfaces:**
+
 - Consumes: root workspace from Task 1.1
 - Produces:
   - `constants.ts`: `PRODUCT_CATEGORIES`, `CONDITION_TYPES`, `USER_ROLES`, `QUOTATION_STATUSES`, `QUOTATION_SOURCES`, `DEFAULT_CURRENCY`
   - `product.ts`: `productSchema`, `type Product`, `productListQuerySchema`, `type ProductListQuery`, `productListResponseSchema`, `type ProductListResponse`
 
-- [ ] **Step 1: Write `shared/package.json`**
+- [ ] **Step 1: Write** `shared/package.json`
 
 ```json
 {
@@ -247,7 +251,7 @@ git commit -m "chore: scaffold npm workspaces and lint tooling"
 }
 ```
 
-- [ ] **Step 2: Write `shared/tsconfig.json` and `shared/tsconfig.build.json`**
+- [ ] **Step 2: Write** `shared/tsconfig.json` **and** `shared/tsconfig.build.json`
 
 `shared/tsconfig.json`:
 
@@ -280,7 +284,7 @@ git commit -m "chore: scaffold npm workspaces and lint tooling"
 Run: `npm install zod -w shared` then `npm install -D vitest -w shared`
 Expected: `shared/package.json` gains `zod` in `dependencies` and `vitest` in `devDependencies`.
 
-- [ ] **Step 4: Write `shared/src/constants.ts`**
+- [ ] **Step 4: Write** `shared/src/constants.ts`
 
 ```ts
 export const PRODUCT_CATEGORIES = [
@@ -307,7 +311,7 @@ export const QUOTATION_SOURCES = ["AI_SCAN", "CATALOGUE"] as const;
 export const DEFAULT_CURRENCY = "PHP";
 ```
 
-- [ ] **Step 5: Write the failing test `shared/src/schemas/product.test.ts`**
+- [ ] **Step 5: Write the failing test** `shared/src/schemas/product.test.ts`
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -349,7 +353,7 @@ describe("productListQuerySchema", () => {
 Run: `npm test -w shared`
 Expected: FAIL with `Cannot find module './product.js'`.
 
-- [ ] **Step 7: Write `shared/src/schemas/product.ts`**
+- [ ] **Step 7: Write** `shared/src/schemas/product.ts`
 
 ```ts
 import { z } from "zod";
@@ -406,7 +410,7 @@ export const productListResponseSchema = z.object({
 export type ProductListResponse = z.infer<typeof productListResponseSchema>;
 ```
 
-- [ ] **Step 8: Write `shared/src/index.ts`**
+- [ ] **Step 8: Write** `shared/src/index.ts`
 
 ```ts
 export * from "./constants.js";
@@ -431,21 +435,23 @@ git commit -m "feat(shared): add product schemas and shared enum constants"
 ## Task 1.3: Server Skeleton (Fastify, Config, Health Check)
 
 **Files:**
+
 - Create: `server/package.json`, `server/tsconfig.json`, `server/tsconfig.build.json`, `server/vitest.config.ts`, `server/.env.example`, `server/src/config.ts`, `server/src/app.ts`, `server/src/index.ts`, `server/src/app.test.ts`, `server/src/test/setup-env.ts`, `server/src/shared/middleware/error-handler.ts`
 - Modify: root `package.json` (workspaces becomes `["shared", "server"]`)
 
 **Interfaces:**
+
 - Consumes: `@reelkix/shared` (Task 1.2)
 - Produces:
   - `buildApp(options: { corsOrigin: string; catalogue?: CatalogueService }): FastifyInstance`
   - `config`: `{ NODE_ENV, PORT, CORS_ORIGIN, DATABASE_URL }`
   - `registerErrorHandler(app: FastifyInstance): void`
 
-- [ ] **Step 1: Add `server` to root workspaces**
+- [ ] **Step 1: Add** `server` **to root workspaces**
 
 In root `package.json`, change `"workspaces": ["shared"]` to `"workspaces": ["shared", "server"]`.
 
-- [ ] **Step 2: Write `server/package.json`**
+- [ ] **Step 2: Write** `server/package.json`
 
 ```json
 {
@@ -477,7 +483,7 @@ npm install -D typescript tsx vitest @types/node -w server
 
 Expected: `server/package.json` lists the packages under `dependencies` and `devDependencies`. Also add `"@reelkix/shared": "*"` under `dependencies` in `server/package.json` (the workspace link), then run `npm install` from the root.
 
-- [ ] **Step 4: Write `server/tsconfig.json` and `server/tsconfig.build.json`**
+- [ ] **Step 4: Write** `server/tsconfig.json` **and** `server/tsconfig.build.json`
 
 `server/tsconfig.json` (typecheck covers the Drizzle config too):
 
@@ -505,7 +511,7 @@ Expected: `server/package.json` lists the packages under `dependencies` and `dev
 }
 ```
 
-- [ ] **Step 5: Write `server/vitest.config.ts` and `server/src/test/setup-env.ts`**
+- [ ] **Step 5: Write** `server/vitest.config.ts` **and** `server/src/test/setup-env.ts`
 
 `server/vitest.config.ts`:
 
@@ -529,7 +535,7 @@ import "dotenv/config";
 
 `fileParallelism: false` keeps database tests from racing each other on the shared test database.
 
-- [ ] **Step 6: Write `server/.env.example` and create your local `.env`**
+- [ ] **Step 6: Write** `server/.env.example` **and create your local** `.env`
 
 `server/.env.example`:
 
@@ -543,7 +549,7 @@ TEST_DATABASE_URL=postgres://reelkix:reelkix@localhost:5432/reelkix_test
 Run: `Copy-Item server\.env.example server\.env`
 Expected: `server/.env` exists. It is ignored by git.
 
-- [ ] **Step 7: Write the failing test `server/src/app.test.ts`**
+- [ ] **Step 7: Write the failing test** `server/src/app.test.ts`
 
 ```ts
 import { afterAll, describe, expect, it } from "vitest";
@@ -569,7 +575,7 @@ describe("GET /api/health", () => {
 Run: `npm test -w server`
 Expected: FAIL with `Cannot find module './app.js'`.
 
-- [ ] **Step 9: Write `server/src/shared/middleware/error-handler.ts`**
+- [ ] **Step 9: Write** `server/src/shared/middleware/error-handler.ts`
 
 ```ts
 import type { FastifyInstance } from "fastify";
@@ -603,7 +609,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
 }
 ```
 
-- [ ] **Step 10: Write `server/src/app.ts`**
+- [ ] **Step 10: Write** `server/src/app.ts`
 
 ```ts
 import cors from "@fastify/cors";
@@ -640,7 +646,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
 }
 ```
 
-- [ ] **Step 11: Write `server/src/config.ts` and `server/src/index.ts`**
+- [ ] **Step 11: Write** `server/src/config.ts` **and** `server/src/index.ts`
 
 `server/src/config.ts`:
 
@@ -692,17 +698,19 @@ git commit -m "feat(server): add Fastify app factory, config, and health route"
 ## Task 1.4: Database Schema, Migration, and Local PostgreSQL
 
 **Files:**
+
 - Create: `docker-compose.yml`, `server/drizzle.config.ts`, `server/src/shared/db/schema.ts`, `server/src/shared/db/client.ts`, `server/src/test/db.ts`, `server/src/shared/db/schema.test.ts`
 - Generated: `server/drizzle/0000_*.sql` and `server/drizzle/meta/*`
 
 **Interfaces:**
+
 - Consumes: `@reelkix/shared` constants; `DATABASE_URL` and `TEST_DATABASE_URL` from `server/.env`
 - Produces:
   - `schema.ts`: tables `users`, `products`, `quotations`; enums `productCategoryEnum`, `conditionTypeEnum`, `userRoleEnum`, `quotationStatusEnum`, `quotationSourceEnum`; types `NewProduct`, `ProductRow`
   - `client.ts`: `type Db`, `createDb(databaseUrl: string): { db: Db; close: () => Promise<void> }`
   - `test/db.ts`: `type TestDb`, `createTestDb(): Promise<TestDb>` (runs migrations on `TEST_DATABASE_URL`)
 
-- [ ] **Step 1: Write `docker-compose.yml` at the repo root**
+- [ ] **Step 1: Write** `docker-compose.yml` **at the repo root**
 
 ```yaml
 services:
@@ -743,7 +751,7 @@ npm install -D drizzle-kit -w server
 
 Expected: exit code `0`.
 
-- [ ] **Step 4: Write the failing test `server/src/shared/db/schema.test.ts`**
+- [ ] **Step 4: Write the failing test** `server/src/shared/db/schema.test.ts`
 
 ```ts
 import { sql } from "drizzle-orm";
@@ -786,7 +794,7 @@ describe("database schema", () => {
 Run: `npm test -w server`
 Expected: FAIL because `createTestDb` cannot find `server/drizzle` migrations, or the `schema.test.ts` import errors.
 
-- [ ] **Step 6: Write `server/src/shared/db/schema.ts`**
+- [ ] **Step 6: Write** `server/src/shared/db/schema.ts`
 
 ```ts
 import {
@@ -880,7 +888,7 @@ export type NewProduct = typeof products.$inferInsert;
 export type ProductRow = typeof products.$inferSelect;
 ```
 
-- [ ] **Step 7: Write `server/src/shared/db/client.ts`**
+- [ ] **Step 7: Write** `server/src/shared/db/client.ts`
 
 ```ts
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
@@ -898,7 +906,7 @@ export function createDb(databaseUrl: string): { db: Db; close: () => Promise<vo
 }
 ```
 
-- [ ] **Step 8: Write `server/drizzle.config.ts`**
+- [ ] **Step 8: Write** `server/drizzle.config.ts`
 
 ```ts
 import "dotenv/config";
@@ -912,7 +920,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 9: Write `server/src/test/db.ts`**
+- [ ] **Step 9: Write** `server/src/test/db.ts`
 
 ```ts
 import { fileURLToPath } from "node:url";
@@ -961,15 +969,17 @@ git commit -m "feat(db): add Drizzle schema, initial migration, and local Postgr
 ## Task 1.5: Generic Seed Data
 
 **Files:**
+
 - Create: `server/src/shared/db/seed-data.ts`, `server/src/shared/db/seed-catalogue.ts`, `server/src/shared/db/seed.ts`, `server/src/shared/db/seed-catalogue.test.ts`
 
 **Interfaces:**
+
 - Consumes: `products`, `NewProduct`, `Db` (Task 1.4)
 - Produces:
   - `seedProducts: NewProduct[]` (8 rows)
   - `seedCatalogue(db: Db): Promise<number>`, idempotent by `slug`. It also resets seeded rows to their defaults, including `isAvailable: true`.
 
-- [ ] **Step 1: Write the failing test `server/src/shared/db/seed-catalogue.test.ts`**
+- [ ] **Step 1: Write the failing test** `server/src/shared/db/seed-catalogue.test.ts`
 
 ```ts
 import { count, eq } from "drizzle-orm";
@@ -1022,7 +1032,7 @@ describe("seedCatalogue", () => {
 Run: `npm test -w server`
 Expected: FAIL with `Cannot find module './seed-catalogue.js'`.
 
-- [ ] **Step 3: Write `server/src/shared/db/seed-data.ts`**
+- [ ] **Step 3: Write** `server/src/shared/db/seed-data.ts`
 
 ```ts
 import type { NewProduct } from "./schema.js";
@@ -1131,7 +1141,7 @@ export const seedProducts: NewProduct[] = [
 ];
 ```
 
-- [ ] **Step 4: Write `server/src/shared/db/seed-catalogue.ts`**
+- [ ] **Step 4: Write** `server/src/shared/db/seed-catalogue.ts`
 
 ```ts
 import { products } from "./schema.js";
@@ -1149,7 +1159,7 @@ export async function seedCatalogue(db: Db): Promise<number> {
 }
 ```
 
-- [ ] **Step 5: Write `server/src/shared/db/seed.ts`**
+- [ ] **Step 5: Write** `server/src/shared/db/seed.ts`
 
 ```ts
 import { config } from "../../config.js";
@@ -1182,10 +1192,12 @@ git commit -m "feat(db): add idempotent generic seed catalogue"
 ## Task 1.6: Catalogue Module (Repository, Service, Routes)
 
 **Files:**
+
 - Create: `server/src/modules/catalogue/catalogue.repository.ts`, `server/src/modules/catalogue/catalogue.service.ts`, `server/src/modules/catalogue/catalogue.routes.ts`, `server/src/modules/catalogue/catalogue.service.test.ts`, `server/src/modules/catalogue/catalogue.routes.test.ts`
 - Modify: `server/src/app.ts` (accept `catalogue`), `server/src/index.ts` (wire the database)
 
 **Interfaces:**
+
 - Consumes: `Db`, `createDb`, `products` (Task 1.4); `productListQuerySchema`, `Product`, `ProductListQuery`, `ProductListResponse` (Task 1.2); `seedCatalogue` (Task 1.5)
 - Produces:
   - `CatalogueService`: `listProducts(query: ProductListQuery): Promise<ProductListResponse>`, `getProduct(id: string): Promise<Product | null>`
@@ -1193,7 +1205,7 @@ git commit -m "feat(db): add idempotent generic seed catalogue"
   - `registerCatalogueRoutes(app: FastifyInstance, service: CatalogueService): void`
   - Routes: `GET /api/products`, `GET /api/products/:id`
 
-- [ ] **Step 1: Write the failing service test `server/src/modules/catalogue/catalogue.service.test.ts`**
+- [ ] **Step 1: Write the failing service test** `server/src/modules/catalogue/catalogue.service.test.ts`
 
 ```ts
 import { eq } from "drizzle-orm";
@@ -1300,7 +1312,7 @@ describe("catalogue service", () => {
 Run: `npm test -w server`
 Expected: FAIL with `Cannot find module './catalogue.service.js'`.
 
-- [ ] **Step 3: Write `server/src/modules/catalogue/catalogue.repository.ts`**
+- [ ] **Step 3: Write** `server/src/modules/catalogue/catalogue.repository.ts`
 
 This file is internal to the catalogue module. Other modules must not import it.
 
@@ -1368,7 +1380,7 @@ export async function findProductById(db: Db, id: string): Promise<ProductRow | 
 }
 ```
 
-- [ ] **Step 4: Write `server/src/modules/catalogue/catalogue.service.ts`**
+- [ ] **Step 4: Write** `server/src/modules/catalogue/catalogue.service.ts`
 
 ```ts
 import type { Product, ProductListQuery, ProductListResponse } from "@reelkix/shared";
@@ -1425,7 +1437,7 @@ export function createCatalogueService(db: Db): CatalogueService {
 Run: `npm test -w server -- catalogue.service`
 Expected: 7 tests PASS.
 
-- [ ] **Step 6: Write the failing route test `server/src/modules/catalogue/catalogue.routes.test.ts`**
+- [ ] **Step 6: Write the failing route test** `server/src/modules/catalogue/catalogue.routes.test.ts`
 
 ```ts
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -1487,7 +1499,7 @@ describe("catalogue routes", () => {
 Run: `npm test -w server -- catalogue.routes`
 Expected: FAIL because `buildApp` does not accept `catalogue` yet.
 
-- [ ] **Step 8: Write `server/src/modules/catalogue/catalogue.routes.ts`**
+- [ ] **Step 8: Write** `server/src/modules/catalogue/catalogue.routes.ts`
 
 ```ts
 import type { FastifyInstance } from "fastify";
@@ -1514,7 +1526,7 @@ export function registerCatalogueRoutes(app: FastifyInstance, service: Catalogue
 }
 ```
 
-- [ ] **Step 9: Update `server/src/app.ts` and `server/src/index.ts`**
+- [ ] **Step 9: Update** `server/src/app.ts` **and** `server/src/index.ts`
 
 `server/src/app.ts`:
 
@@ -1620,18 +1632,20 @@ git commit -m "feat(catalogue): add product listing and detail API with tests"
 ## Task 1.7: Client Skeleton (Vite, React, Tailwind, Routing)
 
 **Files:**
+
 - Create: `client/package.json`, `client/tsconfig.json`, `client/vite.config.ts`, `client/index.html`, `client/.env.example`, `client/src/main.tsx`, `client/src/index.css`, `client/src/App.tsx`, `client/src/pages/NotFoundPage.tsx`
 - Modify: root `package.json` (workspaces becomes `["shared", "server", "client"]`), root `eslint.config.js` (adds React Hooks rules for the client)
 
 **Interfaces:**
+
 - Consumes: `@reelkix/shared` (Task 1.2)
 - Produces: `App` component with a sticky mobile header and routes; Vite dev server on port 5173 that proxies `/api` to `http://localhost:3000`
 
-- [ ] **Step 1: Add `client` to root workspaces**
+- [ ] **Step 1: Add** `client` **to root workspaces**
 
 In root `package.json`, change `"workspaces": ["shared", "server"]` to `"workspaces": ["shared", "server", "client"]`.
 
-- [ ] **Step 2: Write `client/package.json`**
+- [ ] **Step 2: Write** `client/package.json`
 
 ```json
 {
@@ -1660,7 +1674,7 @@ npm install -D vite @vitejs/plugin-react tailwindcss @tailwindcss/vite @types/re
 
 Expected: exit code `0`. `client/package.json` lists React 19, Vite 6 or newer, and Tailwind v4.
 
-- [ ] **Step 4: Write `client/tsconfig.json`**
+- [ ] **Step 4: Write** `client/tsconfig.json`
 
 ```json
 {
@@ -1678,7 +1692,7 @@ Expected: exit code `0`. `client/package.json` lists React 19, Vite 6 or newer, 
 }
 ```
 
-- [ ] **Step 5: Write `client/vite.config.ts`, `client/index.html`, and `client/.env.example`**
+- [ ] **Step 5: Write** `client/vite.config.ts`**,** `client/index.html`**, and** `client/.env.example`
 
 `client/vite.config.ts`:
 
@@ -1720,7 +1734,7 @@ export default defineConfig({
 VITE_API_URL=
 ```
 
-- [ ] **Step 6: Write `client/src/index.css`, `client/src/main.tsx`, and `client/src/App.tsx`**
+- [ ] **Step 6: Write** `client/src/index.css`**,** `client/src/main.tsx`**, and** `client/src/App.tsx`
 
 `client/src/index.css`:
 
@@ -1835,10 +1849,12 @@ git commit -m "feat(client): scaffold React, Vite, Tailwind, and routing shell"
 ## Task 1.8: Mobile-First Public Catalogue UI
 
 **Files:**
+
 - Create: `client/src/lib/api.ts`, `client/src/lib/format.ts`, `client/src/lib/format.test.ts`, `client/src/lib/catalogue-query.ts`, `client/src/lib/catalogue-query.test.ts`, `client/src/hooks/useAsync.ts`, `client/src/hooks/useProducts.ts`, `client/src/components/ProductCard.tsx`, `client/src/components/FilterBar.tsx`, `client/src/pages/CataloguePage.tsx`, `client/src/pages/ProductDetailPage.tsx`
 - Modify: `client/src/App.tsx` (add catalogue and detail routes)
 
 **Interfaces:**
+
 - Consumes: `productListResponseSchema`, `productSchema`, `productListQuerySchema`, `PRODUCT_CATEGORIES`, `CONDITION_TYPES`, `Product`, `ProductListQuery` (Task 1.2); the `/api/products` endpoints (Task 1.6)
 - Produces:
   - `fetchProducts(query: ProductListQuery, signal?: AbortSignal): Promise<ProductListResponse>`
@@ -1847,7 +1863,7 @@ git commit -m "feat(client): scaffold React, Vite, Tailwind, and routing shell"
   - `formatPrice(priceCents: number, currency: string): string`
   - `useAsync`, `useProducts(searchString: string)`, `useProduct(id: string)`
 
-- [ ] **Step 1: Write the failing test `client/src/lib/format.test.ts`**
+- [ ] **Step 1: Write the failing test** `client/src/lib/format.test.ts`
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1864,7 +1880,7 @@ describe("formatPrice", () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing test `client/src/lib/catalogue-query.test.ts`**
+- [ ] **Step 2: Write the failing test** `client/src/lib/catalogue-query.test.ts`
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1888,7 +1904,7 @@ describe("catalogueQueryFromParams", () => {
 Run: `npm test -w client`
 Expected: FAIL with `Cannot find module './format'` and `Cannot find module './catalogue-query'`.
 
-- [ ] **Step 4: Write `client/src/lib/format.ts` and `client/src/lib/catalogue-query.ts`**
+- [ ] **Step 4: Write** `client/src/lib/format.ts` **and** `client/src/lib/catalogue-query.ts`
 
 `client/src/lib/format.ts`:
 
@@ -1918,7 +1934,7 @@ export function catalogueQueryFromParams(params: URLSearchParams): ProductListQu
 Run: `npm test -w client`
 Expected: 4 tests PASS.
 
-- [ ] **Step 6: Write `client/src/lib/api.ts`**
+- [ ] **Step 6: Write** `client/src/lib/api.ts`
 
 ```ts
 import {
@@ -1956,7 +1972,7 @@ export async function fetchProduct(id: string, signal?: AbortSignal): Promise<Pr
 }
 ```
 
-- [ ] **Step 7: Write `client/src/hooks/useAsync.ts`, `client/src/hooks/useProducts.ts`**
+- [ ] **Step 7: Write** `client/src/hooks/useAsync.ts`**,** `client/src/hooks/useProducts.ts`
 
 `client/src/hooks/useAsync.ts`:
 
@@ -2268,7 +2284,7 @@ export function ProductDetailPage() {
 }
 ```
 
-- [ ] **Step 9: Wire the routes in `client/src/App.tsx`**
+- [ ] **Step 9: Wire the routes in** `client/src/App.tsx`
 
 Replace the `<Routes>` block and add imports:
 
@@ -2302,6 +2318,7 @@ Expected: all shared, server, and client tests PASS.
 Start the database (`docker compose up -d`), then run `npm run dev` from the repo root. Open `http://localhost:5173` and set browser devtools to a 390px-wide viewport.
 
 Expected:
+
 - 8 seeded products appear in a 2-column grid.
 - Choosing category `shoes` and pressing Apply shows 4 products.
 - Tapping a product opens its detail page with price, factory, and colorway. The disabled "Request quote" button is visible.
@@ -2317,18 +2334,19 @@ git commit -m "feat(catalogue-ui): add mobile-first catalogue, filters, and prod
 ## Task 1.9: Local Setup README
 
 **Files:**
+
 - Create: `README.md`
 
 **Interfaces:**
+
 - Consumes: root scripts (`dev`, `typecheck`, `lint`, `test`), `docker-compose.yml`, `server/.env.example`, `client/.env.example`
 - Produces: developer quickstart documentation for running `reelkix` locally
 
-- [ ] **Step 1: Write `README.md` with local setup & run instructions**
+- [ ] **Step 1: Write** `README.md` **with local setup & run instructions**
   - Prerequisites (Node.js 20.11+, npm 10+, Docker Desktop).
   - Step-by-step setup: `npm install`, `Copy-Item server\.env.example server\.env`, `docker compose up -d`, create `reelkix_test` DB, `npm run db:migrate -w server`, `npm run db:seed -w server`, `npm run dev`.
   - Verification commands: `npm run typecheck`, `npm run lint`, `npm test`.
   - Local URLs (`http://localhost:5173` client, `http://localhost:3000/api/health` and `/api/health/ready` server).
-
 - [ ] **Step 2: Commit**
 
 ```powershell
@@ -2358,6 +2376,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `shared/src/schemas/vision.ts`, `shared/src/schemas/vision.test.ts`. Modify `shared/src/index.ts`.
 **Interfaces:** Produces `visionResultSchema` (`category`, `brand`, `modelName`, `colorway`, `confidenceLevel: "high" | "medium" | "low"`, `reasoning` max 500 chars, `topCandidates` max 3 strings), `type VisionResult`, `scanResponseSchema`.
+
 - [ ] Test first: accepts a valid sample; rejects `confidenceLevel: "95%"`; rejects more than 3 `topCandidates`.
 - [ ] Implement with Zod. Export from `index.ts`. Run `npm run build:shared` and `npm test -w shared`.
 
@@ -2365,6 +2384,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/shared/storage/storage.interface.ts`, `local-disk.storage.ts`, `s3-compatible.storage.ts`, `storage.factory.ts`, and tests `local-disk.storage.test.ts`. Modify `server/src/config.ts` (add `STORAGE_DRIVER: "local" | "r2"`, `STORAGE_PUBLIC_BASE_URL`, and R2 credentials as optional strings). Modify `server/src/app.ts` to register `@fastify/static` serving `server/uploads/` under the `/uploads/` URL prefix when `STORAGE_DRIVER=local`.
 **Interfaces:** `StorageAdapter.uploadImage(input: { buffer: Buffer; mimeType: "image/jpeg" | "image/png" | "image/webp"; prefix: string }): Promise<{ key: string; url: string }>`.
+
 - [ ] Test first: local adapter writes into a temp `uploads/` folder and returns a URL under `STORAGE_PUBLIC_BASE_URL`; an unsupported MIME type throws; `GET /uploads/<key>` returns `200` with the image bytes and `Content-Type` set; path traversal keys such as `../secret` return `404`.
 - [ ] Implement local adapter and R2 adapter. Register `@fastify/static` (root: `server/uploads/`, prefix: `/uploads/`) only when `STORAGE_DRIVER=local`, so local files are served to the browser in development. The R2 adapter is tested with a stubbed S3 client. `uploads/` is already in `.gitignore`.
 
@@ -2372,6 +2392,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/modules/vision/vision.provider.ts`, `gemini.vision-provider.ts`, `mock.vision-provider.ts`, `vision-prompt.ts`, and tests for each.
 **Interfaces:** `VisionProvider.identify(input: { buffer: Buffer; mimeType: string }): Promise<VisionResult>`. Throws `VisionParseError` when the model output fails Zod.
+
 - [ ] Test first: mock returns the configured result; Gemini adapter, with an injected stub client, returns a parsed result for valid JSON; invalid JSON or a missing field throws `VisionParseError`.
 - [ ] Implement. Gemini calls use `responseMimeType: "application/json"` and a prompt that asks for the `visionResultSchema` shape only. Log Gemini latency and errors via Pino structured logs. Select the provider from `VISION_PROVIDER` (`gemini` or `mock`) in `config.ts`.
 
@@ -2379,6 +2400,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create a custom migration with `npx drizzle-kit generate --custom --name=enable_pg_trgm` (edit the generated SQL to contain `CREATE EXTENSION IF NOT EXISTS pg_trgm;`). Create `server/src/modules/vision/product-matcher.service.ts` and `product-matcher.service.test.ts`.
 **Interfaces:** `ProductMatcher.match(result: VisionResult): Promise<{ product: Product; score: number } | null>`. Score is `1` for a normalized alias match, otherwise `similarity(name || ' ' || colorway, modelName || ' ' || colorway)` from pg_trgm. The threshold defaults to `0.45`.
+
 - [ ] Test first, against the seeded catalogue: exact alias "hoop pro" returns score `1`; "Vantor Hoop Pro" with colorway "Red/White" returns the red authentic shoe; an unrelated model returns `null`.
 - [ ] Implement the matcher. It uses the catalogue service, not repository functions.
 
@@ -2386,6 +2408,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/modules/vision/vision.routes.ts`, `vision.service.ts`, `vision.routes.test.ts`. Modify `server/src/app.ts` to register the `vision` routes when `options.vision` is set.
 **Interfaces:** `POST /api/vision/scan` (multipart field `image`). Response: `{ identification: VisionResult, match: { productId, score } | null }`. Quotation fields come in Phase 3.
+
 - [ ] Test first: text file returns `400`; file over 5 MB returns `413`; a valid JPEG with the mock provider returns `200` and the identification; the 11th request from the same IP returns `429`.
 - [ ] Implement. Register `@fastify/multipart` with `limits.fileSize = 5 * 1024 * 1024`. Check real bytes with `file-type`, not only the client MIME type. Register `@fastify/rate-limit` on this route only, `max: 10`, `timeWindow: "1 hour"`, keyed by `request.ip`, and log rate-limit hits as structured warnings.
 
@@ -2393,6 +2416,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `client/src/lib/image-compress.ts`, `client/src/lib/image-compress.test.ts`.
 **Interfaces:** `fitWithin(width: number, height: number, maxSide: number): { width: number; height: number }` (pure, tested) and `compressImage(file: File, maxSide = 1280): Promise<Blob>` (canvas, JPEG quality 0.8, output under 1 MB).
+
 - [ ] Test first: `fitWithin(4000, 3000, 1280)` returns `{ width: 1280, height: 960 }`; images already smaller are not upscaled.
 - [ ] Implement `fitWithin` first, then `compressImage` with `createImageBitmap` and `OffscreenCanvas` or `canvas.toBlob`.
 
@@ -2400,6 +2424,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `client/src/pages/ScanPage.tsx`, `client/src/hooks/useCamera.ts`, `client/src/lib/api.ts` (add `scanImage(file: Blob): Promise<ScanResponse>`). Modify `client/src/App.tsx` to add the `/scan` route and a header link.
 **Interfaces:** `useCamera()` returns `{ videoRef, facingMode, switchCamera, start, stop, error }` and uses `navigator.mediaDevices.getUserMedia({ video: { facingMode } })`.
+
 - [ ] Implement: a "Use camera" button with a front/back toggle, a "Choose from gallery" `<input type="file" accept="image/*" capture="environment">` fallback, a preview, a loading state, and a result card with the AI identification, its confidence badge, and the matched product or "No match found".
 - [ ] Verify: `localhost` works without HTTPS. Phone testing needs HTTPS, so use a tunnel such as Cloudflare Tunnel (`cloudflared tunnel --url http://localhost:5173`) during this phase.
 
@@ -2421,12 +2446,14 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `shared/src/schemas/quotation.ts`, `shared/src/schemas/quotation.test.ts`. Modify `shared/src/index.ts`.
 **Interfaces:** `quotationPublicSchema` (`code`, `status`, `source`, `customerImageUrl`, `aiResult`, `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes` (only in admin schema), `expiresAt`, `createdAt`), `createQuotationFromProductSchema` (`{ productId: uuid }`), `QuotationStatus` comes from `QUOTATION_STATUSES`.
+
 - [ ] Test first: status outside the enum is rejected; `productId` must be a UUID. Implement and run `npm run build:shared`.
 
 ### Task 3.2: Code Generator and Quotations Service
 
 **Files:** Create `server/src/modules/quotations/code-generator.ts`, `quotations.service.ts`, `quotations.repository.ts` (internal), and tests `code-generator.test.ts`, `quotations.service.test.ts`.
 **Interfaces:** `generateQuotationCode(): string` returns `RKX-` plus 5 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no `0`, `O`, `1`, `I`). `QuotationsService.createFromProduct(productId)`, `createFromScan({ customerImageUrl, aiResult, matchedProductId | null })`, `getByCode(code)`.
+
 - [ ] Test first: code matches `/^RKX-[A-HJ-NP-Z2-9]{5}$/`; 1,000 generated codes are unique; `createFromProduct` snapshots name, factory, and price, then updating the product price does not change the stored quote; `getByCode` returns `EXPIRED` when `expiresAt` is in the past.
 - [ ] Implement. Insert retries up to 5 times if the unique `code` constraint fails. Quotes from products expire after 48 hours. Quotes from scans with no match start as `PENDING_QUOTE`.
 
@@ -2434,6 +2461,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/modules/quotations/quotations.routes.ts`, `quotations.routes.test.ts`. Modify `server/src/modules/vision/vision.service.ts` to create a quotation after each scan, and `server/src/app.ts` to register the routes.
 **Interfaces:** `POST /api/quotations` (body `{ productId }`, returns `201` with the quotation), `GET /api/quotations/:code` (returns `200` or `404`). The scan response gains `quotation: { code, status }`.
+
 - [ ] Test first: create from catalogue returns `201` with `status: "QUOTED"`; unknown product returns `404`; unknown code returns `404`; scan with no match returns `PENDING_QUOTE`.
 - [ ] Implement, then run the route tests.
 
@@ -2441,6 +2469,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `client/src/pages/QuotationPage.tsx`, `client/src/components/QuoteQr.tsx`, `client/src/components/StatusPill.tsx`, `client/src/lib/quote-summary.ts`, `client/src/lib/quote-summary.test.ts`. Modify `client/src/App.tsx` (route `/q/:code`), `client/src/pages/ProductDetailPage.tsx` (enable "Request quote", which posts to `/api/quotations` and navigates to `/q/:code`), and `client/src/pages/ScanPage.tsx` (navigate to `/q/:code` after a scan).
 **Interfaces:** `buildQuoteSummary(quote): string` (pure, tested) returns the text customers paste into social media, including the code and link. `QuoteQr` renders `qrcode.react` for `${window.location.origin}/q/${code}`.
+
 - [ ] Test first: `buildQuoteSummary` includes the code, model, factory, price, and link; a pending quote says "Pending manual quote from reelkix".
 - [ ] Implement the page with a status pill, the snapshotted quote card, the QR code, "Copy quote summary" (`navigator.clipboard.writeText` with a fallback message), and "Message reelkix" links from `VITE_FB_URL` and `VITE_IG_URL`.
 - [ ] Verify on a phone: scan the QR code with the camera app and confirm it opens `/q/:code`.
@@ -2454,6 +2483,7 @@ git commit -m "docs: add local setup and run instructions to README"
 **Goal:** A role-restricted back-office. `admin` manages products and fulfills pending quotes. `super_admin` also manages admin accounts.
 
 **Role boundaries:**
+
 - `admin`: log in and out, product CRUD, quotation queue, manual quote (set model, factory, price, notes, and status `QUOTED` or `UNAVAILABLE`).
 - `super_admin`: everything `admin` can do, plus list, create, and deactivate admin accounts.
 
@@ -2465,6 +2495,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/modules/admin/auth.service.ts`, `auth.routes.ts`, `auth.test.ts`, `server/src/shared/security/password.ts`. Modify `server/src/config.ts` (add `JWT_SECRET`, min 32 chars) and `server/src/app.ts`.
 **Interfaces:** `POST /api/admin/auth/login` (body validated with Zod, sets an HTTP-only cookie `rkx_session`), `POST /api/admin/auth/logout`, `GET /api/admin/auth/me`.
+
 - [ ] Test first: valid login returns `200` with a cookie that has `HttpOnly` and `SameSite=Lax`; wrong password returns `401` with the same message as an unknown email; inactive user returns `401`; `/me` without cookie returns `401`; 6th failed login from the same IP returns `429`.
 - [ ] Implement with argon2 hashing, `@fastify/jwt` signed tokens, `@fastify/rate-limit` on `/login` (`max: 5`, `timeWindow: "15 minutes"`), and structured Pino warning logs on failed logins. `Secure` is set when `NODE_ENV=production`.
 
@@ -2472,12 +2503,14 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/shared/middleware/require-role.ts`, `require-role.test.ts`.
 **Interfaces:** `requireRole(...roles: UserRole[]): preHandlerHookHandler`. Returns `401` without a valid session and `403` for a role not in the list.
+
 - [ ] Test first: admin on a `super_admin` route returns `403`; anonymous returns `401`; `super_admin` passes everywhere.
 - [ ] Implement and attach to the admin route group.
 
 ### Task 4.3: Super Admin Seed
 
 **Files:** Modify `server/src/shared/db/seed.ts` to create the first `super_admin` from `SEED_SUPER_ADMIN_EMAIL` and `SEED_SUPER_ADMIN_PASSWORD` env vars. Create `server/src/shared/db/seed-admin.test.ts`.
+
 - [ ] Test first: seeding twice creates one user; the stored password is a hash, not the plain text.
 - [ ] Implement. The password is read from env, never hardcoded, and env values are added to `server/.env.example` as placeholders with no real values.
 
@@ -2485,6 +2518,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `shared/src/schemas/product-admin.ts` (create and update schemas, including optional unique `sku`, optional `sizeRange`, and `slug` derived from name when omitted), `server/src/modules/admin/admin-products.routes.ts`, `admin-products.service.ts`, `admin-products.test.ts`.
 **Interfaces:** `GET /api/admin/products`, `POST`, `PATCH /:id`, `DELETE /:id` (archive: sets `isAvailable = false`). Image upload uses `StorageAdapter` and appends to `imageUrls`.
+
 - [ ] Test first: create with aliases returns `201`; duplicate slug returns `409`; PATCH updates price; DELETE hides the product from the public catalogue; `admin` and `super_admin` can both use these routes.
 - [ ] Implement.
 
@@ -2492,17 +2526,19 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `server/src/modules/admin/admin-quotations.routes.ts`, `admin-quotations.test.ts`. Extend `server/src/modules/quotations/quotations.service.ts` with `listForAdmin(filters)` and `updateManualQuote(id, input, actorUserId)`.
 **Interfaces:** `GET /api/admin/quotations?status=PENDING_QUOTE`, `PATCH /api/admin/quotations/:id` (body: `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes`, `status`).
+
 - [ ] Test first: `PENDING_QUOTE` with a price becomes `QUOTED`; the public `GET /api/quotations/:code` shows the new values immediately; `quotedByUserId` is set.
 - [ ] Implement. The admin module calls `QuotationsService` only, never the quotations repository.
 
 ### Task 4.6: Super Admin User Management and Admin UI
 
-**Files:** Create `server/src/modules/admin/admin-users.routes.ts` and tests. Create `client/src/auth/AuthProvider.tsx`, `client/src/auth/RequireRole.tsx`, `client/src/pages/admin/AdminLoginPage.tsx`, `AdminProductsPage.tsx`, `AdminQuotationsPage.tsx`, `AdminUsersPage.tsx`. Modify `client/src/App.tsx` to add `/admin/*` routes.
+**Files:** Create `server/src/modules/admin/admin-users.routes.ts` and tests. Create `client/src/auth/AuthProvider.tsx`, `client/src/auth/RequireRole.tsx`, `client/src/pages/admin/AdminLoginPage.tsx`, `AdminProductsPage.tsx`, `AdminQuotationsPage.tsx`, `AdminUsersPage.tsx`. Modify `client/src/App.tsx` to add `/admin/`* routes.
 **Interfaces:** `GET /api/admin/users`, `POST /api/admin/users` (argon2 hash, role `admin` or `super_admin`), `PATCH /api/admin/users/:id` (role or `isActive`). A `super_admin` cannot deactivate their own account.
+
 - [ ] Test first: `super_admin` can create and deactivate an admin; `admin` gets `403`; self-deactivation returns `409`; `RequireRole` redirects an anonymous visitor to `/admin/login`.
 - [ ] Implement the pages and verify the full flow: log in, add a product, see a pending quotation, price it, and confirm the public `/q/:code` page updates.
 
-**Phase 4 Done When:** Anonymous requests to `/api/admin/*` return `401`, `admin` cannot reach `super_admin` routes, and a manual quote shows on the public page. `npm run typecheck`, `npm run lint`, and `npm test` pass.
+**Phase 4 Done When:** Anonymous requests to `/api/admin/`* return `401`, `admin` cannot reach `super_admin` routes, and a manual quote shows on the public page. `npm run typecheck`, `npm run lint`, and `npm test` pass.
 
 ---
 
@@ -2516,6 +2552,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `.github/workflows/ci.yml`.
 **Interfaces:** Runs `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm audit --audit-level=high`. Provides a PostgreSQL 16 service container and sets `TEST_DATABASE_URL` to its URL and `DATABASE_URL` for any seed step.
+
 - [ ] Write the workflow with `actions/checkout`, `actions/setup-node` (Node 20, npm cache), `npm audit --audit-level=high`, and a `services.postgres` block with health checks.
 - [ ] Enable GitHub Dependabot alerts and secret scanning on the repository.
 - [ ] Verify by pushing a branch to a private GitHub repo and confirming all steps are green.
@@ -2523,6 +2560,7 @@ git commit -m "docs: add local setup and run instructions to README"
 ### Task 5.2: README and Repository Hygiene
 
 **Files:** Create `README.md`, `docs/screenshots/*.png`. Update `AGENTS.md` with the final commands and any new conventions.
+
 - [ ] Write the README: problem statement, architecture diagram (Mermaid), local setup with `docker compose up -d`, `npm run db:migrate`, `npm run db:seed`, and `npm run dev`, plus screenshots.
 - [ ] Hygiene check: run `git ls-files` and confirm no `.env`, keys, or real inventory files are tracked. Add a secret scan step if desired.
 - [ ] Verify: a fresh clone following only the README reaches a running app.
@@ -2530,6 +2568,7 @@ git commit -m "docs: add local setup and run instructions to README"
 ### Task 5.3: Free-Tier Deployment
 
 **Files:** Create `server/render.yaml` or document Render settings in the README. Create `client/vercel.json` with a SPA rewrite to `/index.html`.
+
 - [ ] Provision Neon or Supabase Postgres. Run migrations and seed against it with `DATABASE_URL` set to the hosted URL.
 - [ ] Provision Cloudflare R2 or Supabase Storage. Set `STORAGE_DRIVER=r2` and its credentials on the server host.
 - [ ] Deploy the server to Render or Koyeb. Set `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN` (the client origin), `SENTRY_DSN`, and storage keys. Confirm `GET /api/health` and `GET /api/health/ready` return `200`.
@@ -2540,6 +2579,7 @@ git commit -m "docs: add local setup and run instructions to README"
 ### Task 5.4: Real-Device Verification
 
 **Files:** Create `docs/QA-CHECKLIST.md` with the steps below.
+
 - [ ] On a physical phone over HTTPS, complete these flows and record pass or fail:
   1. Browse, search, and filter the public catalogue.
   2. Use the front and back camera on `/scan`, and use gallery upload.

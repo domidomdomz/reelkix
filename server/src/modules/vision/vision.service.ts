@@ -3,6 +3,7 @@ import type {
   StorageAdapter,
   SupportedImageMimeType,
 } from "../../shared/storage/storage.interface.js";
+import type { QuotationsService } from "../quotations/quotations.service.js";
 import type { ProductMatcher } from "./product-matcher.service.js";
 import type { VisionProvider } from "./vision.provider.js";
 
@@ -19,12 +20,13 @@ export interface VisionServiceDeps {
   storage: StorageAdapter;
   visionProvider: VisionProvider;
   matcher: ProductMatcher;
+  quotations: QuotationsService;
 }
 
 export function createVisionService(deps: VisionServiceDeps): VisionService {
   return {
     async scanImage(input) {
-      const [, identification] = await Promise.all([
+      const [upload, identification] = await Promise.all([
         deps.storage.uploadImage({
           buffer: input.buffer,
           mimeType: input.mimeType,
@@ -37,12 +39,21 @@ export function createVisionService(deps: VisionServiceDeps): VisionService {
       ]);
 
       const match = await deps.matcher.match(identification);
+      const quotation = await deps.quotations.createFromScan({
+        customerImageUrl: upload.url,
+        aiResult: identification,
+        matchedProductId: match ? match.product.id : null,
+      });
 
       return {
         identification,
         match: match
           ? { productId: match.product.id, score: match.score }
           : null,
+        quotation: {
+          code: quotation.code,
+          status: quotation.status,
+        },
       };
     },
   };

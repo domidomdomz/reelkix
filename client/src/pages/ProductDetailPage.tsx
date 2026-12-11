@@ -1,10 +1,15 @@
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useProduct } from "../hooks/useProducts";
+import { createQuotationFromProduct } from "../lib/api";
 import { formatPrice } from "../lib/format";
 
 export function ProductDetailPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const state = useProduct(id);
+  const [requesting, setRequesting] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
 
   if (state.status === "loading") return <p className="p-4" role="status">Loading…</p>;
   if (state.status === "error") return <p className="p-4" role="alert">{state.message}</p>;
@@ -43,12 +48,31 @@ export function ProductDetailPage() {
         <dd className="capitalize">{product.category.replace("_", " ")}</dd>
       </dl>
       <p className="text-2xl font-bold">{formatPrice(product.priceCents, product.currency)}</p>
+      {quoteError && (
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+          {quoteError}
+        </p>
+      )}
       <button
         type="button"
-        disabled
-        className="w-full rounded-xl bg-neutral-300 p-3 font-semibold text-neutral-600"
+        disabled={requesting}
+        onClick={() => {
+          setRequesting(true);
+          setQuoteError(null);
+          void createQuotationFromProduct(product.id)
+            .then((quote) => {
+              void navigate(`/q/${encodeURIComponent(quote.code)}`);
+            })
+            .catch((error: unknown) => {
+              setQuoteError(
+                error instanceof Error ? error.message : "Failed to create quotation",
+              );
+              setRequesting(false);
+            });
+        }}
+        className="w-full rounded-xl bg-neutral-900 p-3 font-semibold text-white disabled:opacity-50"
       >
-        Request quote (available in Phase 3)
+        {requesting ? "Creating quote…" : "Request quote"}
       </button>
     </article>
   );

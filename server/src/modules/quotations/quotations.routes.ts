@@ -1,0 +1,35 @@
+import { createQuotationFromProductSchema } from "@reelkix/shared";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import type { QuotationsService } from "./quotations.service.js";
+
+const codeParamsSchema = z.object({
+  code: z.string().min(1),
+});
+
+export function registerQuotationRoutes(
+  app: FastifyInstance,
+  service: QuotationsService,
+): void {
+  app.post("/api/quotations", async (request, reply) => {
+    const { productId } = createQuotationFromProductSchema.parse(request.body);
+    const quotation = await service.createFromProduct(productId);
+    if (!quotation) {
+      return reply
+        .status(404)
+        .send({ error: "NOT_FOUND", message: "Product not found" });
+    }
+    return reply.status(201).send(quotation);
+  });
+
+  app.get("/api/quotations/:code", async (request, reply) => {
+    const { code } = codeParamsSchema.parse(request.params);
+    const quotation = await service.getByCode(code);
+    if (!quotation) {
+      return reply
+        .status(404)
+        .send({ error: "NOT_FOUND", message: "Quotation not found" });
+    }
+    return quotation;
+  });
+}

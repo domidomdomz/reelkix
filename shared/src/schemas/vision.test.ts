@@ -69,6 +69,10 @@ describe("scanResponseSchema", () => {
         productId: "00000000-0000-4000-8000-000000000001",
         score: 0.87,
       },
+      quotation: {
+        code: "RKX-AB23C",
+        status: "QUOTED",
+      },
     };
     expect(scanResponseSchema.parse(payload)).toEqual(payload);
   });
@@ -77,6 +81,10 @@ describe("scanResponseSchema", () => {
     const payload = {
       identification: validIdentification,
       match: null,
+      quotation: {
+        code: "RKX-DE45F",
+        status: "PENDING_QUOTE",
+      },
     };
     expect(scanResponseSchema.parse(payload)).toEqual(payload);
   });
@@ -88,6 +96,10 @@ describe("scanResponseSchema", () => {
         match: {
           productId: "00000000-0000-4000-8000-000000000001",
           score: 1.5,
+        },
+        quotation: {
+          code: "RKX-AB23C",
+          status: "QUOTED",
         },
       }).success,
     ).toBe(false);

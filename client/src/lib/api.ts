@@ -1,10 +1,12 @@
 import {
   productListResponseSchema,
   productSchema,
+  quotationPublicSchema,
   scanResponseSchema,
   type Product,
   type ProductListQuery,
   type ProductListResponse,
+  type QuotationPublic,
   type ScanResponse,
 } from "@reelkix/shared";
 
@@ -68,4 +70,45 @@ export async function scanImage(image: Blob, signal?: AbortSignal): Promise<Scan
 
   const body: unknown = await response.json();
   return scanResponseSchema.parse(body);
+}
+
+export async function createQuotationFromProduct(
+  productId: string,
+  signal?: AbortSignal,
+): Promise<QuotationPublic> {
+  const response = await fetch(`${baseUrl}/api/quotations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ productId }),
+    signal,
+  });
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const errorBody: unknown = await response.json();
+      if (
+        typeof errorBody === "object" &&
+        errorBody !== null &&
+        "message" in errorBody &&
+        typeof errorBody.message === "string"
+      ) {
+        message = errorBody.message;
+      }
+    } catch {
+      // Ignore non-JSON error body
+    }
+    throw new Error(message);
+  }
+
+  const body: unknown = await response.json();
+  return quotationPublicSchema.parse(body);
+}
+
+export async function fetchQuotation(
+  code: string,
+  signal?: AbortSignal,
+): Promise<QuotationPublic | null> {
+  const body = await getJson(`/api/quotations/${encodeURIComponent(code)}`, signal);
+  return body === null ? null : quotationPublicSchema.parse(body);
 }

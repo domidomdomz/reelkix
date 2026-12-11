@@ -1,8 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import { scanResponseSchema, type Product } from "@reelkix/shared";
+import { scanResponseSchema, type Product, type QuotationPublic } from "@reelkix/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../app.js";
 import type { StorageAdapter } from "../../shared/storage/storage.interface.js";
+import type { QuotationsService } from "../quotations/quotations.service.js";
 import { MockVisionProvider } from "./mock.vision-provider.js";
 import type { ProductMatcher } from "./product-matcher.service.js";
 import { MAX_SCAN_FILE_SIZE_BYTES } from "./vision.routes.js";
@@ -66,6 +67,7 @@ describe("POST /api/vision/scan", () => {
     app: FastifyInstance;
     uploadImage: ReturnType<typeof vi.fn<StorageAdapter["uploadImage"]>>;
     match: ReturnType<typeof vi.fn<ProductMatcher["match"]>>;
+    createFromScan: ReturnType<typeof vi.fn<QuotationsService["createFromScan"]>>;
   } {
     const uploadImage = vi.fn<StorageAdapter["uploadImage"]>().mockResolvedValue({
       key: "scans/test.jpg",
@@ -75,11 +77,32 @@ describe("POST /api/vision/scan", () => {
       product: SAMPLE_PRODUCT,
       score: 1,
     });
+    const createFromScan = vi
+      .fn<QuotationsService["createFromScan"]>()
+      .mockImplementation(async (input): Promise<QuotationPublic> => ({
+        code: "RKX-AB23C",
+        status: input.matchedProductId ? "QUOTED" : "PENDING_QUOTE",
+        source: "AI_SCAN",
+        customerImageUrl: input.customerImageUrl,
+        aiResult: input.aiResult,
+        quotedModelName: input.matchedProductId ? SAMPLE_PRODUCT.name : null,
+        quotedFactoryName: input.matchedProductId ? SAMPLE_PRODUCT.factoryName : null,
+        quotedPriceCents: input.matchedProductId ? SAMPLE_PRODUCT.priceCents : null,
+        expiresAt: input.matchedProductId ? "2026-12-13T00:00:00.000Z" : null,
+        createdAt: "2026-12-11T00:00:00.000Z",
+      }));
+
+    const quotations: QuotationsService = {
+      createFromProduct: vi.fn<QuotationsService["createFromProduct"]>(),
+      createFromScan,
+      getByCode: vi.fn<QuotationsService["getByCode"]>(),
+    };
 
     const vision = createVisionService({
       storage: { uploadImage },
       visionProvider: new MockVisionProvider(),
       matcher: { match },
+      quotations,
     });
 
     const app = buildApp({
@@ -87,7 +110,7 @@ describe("POST /api/vision/scan", () => {
       vision,
     });
     apps.push(app);
-    return { app, uploadImage, match };
+    return { app, uploadImage, match, createFromScan };
   }
 
   it("returns 400 when a text file is uploaded (even with image/jpeg content-type)", async () => {
@@ -139,8 +162,8 @@ describe("POST /api/vision/scan", () => {
     expect(uploadImage).not.toHaveBeenCalled();
   });
 
-  it("returns 200 with identification and match for a valid JPEG", async () => {
-    const { app, uploadImage, match } = createTestApp();
+  it("returns 200 with identification, match, and quotation for a valid JPEG", async () => {
+    const { app, uploadImage, match, createFromScan } = createTestApp();
     const { boundary, payload } = buildMultipartPayload({
       fieldName: "image",
       filename: "shoe.jpg",
@@ -165,12 +188,21 @@ describe("POST /api/vision/scan", () => {
       productId: SAMPLE_PRODUCT.id,
       score: 1,
     });
+    expect(body.quotation).toEqual({
+      code: "RKX-AB23C",
+      status: "QUOTED",
+    });
     expect(uploadImage).toHaveBeenCalledWith({
       buffer: VALID_JPEG_BYTES,
       mimeType: "image/jpeg",
       prefix: "scans",
     });
     expect(match).toHaveBeenCalledWith(body.identification);
+    expect(createFromScan).toHaveBeenCalledWith({
+      customerImageUrl: "http://localhost:3000/uploads/scans/test.jpg",
+      aiResult: body.identification,
+      matchedProductId: SAMPLE_PRODUCT.id,
+    });
   });
 
   it("returns 429 on the 11th request from the same IP within an hour", async () => {
