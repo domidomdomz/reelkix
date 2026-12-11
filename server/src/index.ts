@@ -1,6 +1,7 @@
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
 import { createAdminProductsService } from "./modules/admin/admin-products.service.js";
+import { createAdminUsersService } from "./modules/admin/admin-users.service.js";
 import { createAuthService } from "./modules/admin/auth.service.js";
 import { createCatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { createQuotationsService } from "./modules/quotations/quotations.service.js";
@@ -19,6 +20,7 @@ const catalogue = createCatalogueService(db);
 const quotations = createQuotationsService(db, catalogue);
 const storage = createStorageAdapter(config);
 const adminProducts = createAdminProductsService(db, storage);
+const adminUsers = createAdminUsersService(db);
 const visionProvider = createVisionProvider(config);
 const matcher = createProductMatcher(catalogue);
 const vision = createVisionService({
@@ -36,6 +38,7 @@ const app = buildApp({
   vision,
   auth,
   adminProducts,
+  adminUsers,
   jwtSecret: config.JWT_SECRET,
   isProduction: config.NODE_ENV === "production",
   localUploadsDir:

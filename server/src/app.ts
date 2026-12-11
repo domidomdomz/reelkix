@@ -17,6 +17,8 @@ import {
 import type { AdminProductsService } from "./modules/admin/admin-products.service.js";
 import { registerAdminProductRoutes } from "./modules/admin/admin-products.routes.js";
 import { registerAdminQuotationRoutes } from "./modules/admin/admin-quotations.routes.js";
+import type { AdminUsersService } from "./modules/admin/admin-users.service.js";
+import { registerAdminUserRoutes } from "./modules/admin/admin-users.routes.js";
 import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 import type { QuotationsService } from "./modules/quotations/quotations.service.js";
@@ -32,6 +34,7 @@ export interface AppOptions {
   vision?: VisionService;
   auth?: AuthService;
   adminProducts?: AdminProductsService;
+  adminUsers?: AdminUsersService;
   jwtSecret?: string;
   isProduction?: boolean;
   localUploadsDir?: string;
@@ -116,6 +119,13 @@ export function buildApp(options: AppOptions): FastifyInstance {
       throw new Error("jwtSecret is required when admin product routes are enabled");
     }
     registerAdminProductRoutes(app, options.adminProducts);
+  }
+
+  if (options.adminUsers) {
+    if (!options.jwtSecret) {
+      throw new Error("jwtSecret is required when admin user routes are enabled");
+    }
+    registerAdminUserRoutes(app, options.adminUsers);
   }
 
   if (options.localUploadsDir) {

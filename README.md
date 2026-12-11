@@ -34,6 +34,17 @@ Copy-Item server\.env.example server\.env
 
 The defaults in `server/.env.example` match the local Docker PostgreSQL service (`reelkix` / `reelkix` on `localhost:5432`).
 
+Before running migrations or starting the server, configure the auth and super-admin seed variables in `server/.env`:
+
+- `JWT_SECRET` (required, minimum 32 characters) — Secret used to sign `rkx_session` cookies. Generate a strong random secret with Node:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+- `SEED_SUPER_ADMIN_EMAIL` (optional) — Email for the initial `super_admin` account created by `db:seed`.
+- `SEED_SUPER_ADMIN_PASSWORD` (optional) — Password for the initial `super_admin` account created by `db:seed` (stored as an Argon2 hash; never commit real credentials).
+
 For the client, `client/.env.example` is provided for reference. Leave `VITE_API_URL` unset in development—Vite automatically proxies `/api` requests to `http://localhost:3000`.
 
 ### 3. Start PostgreSQL with Docker
@@ -57,7 +68,7 @@ npm run db:migrate -w server
 npm run db:seed -w server
 ```
 
-`db:seed` is idempotent and populates the catalogue with generic sample sneaker and apparel items.
+`db:seed` is idempotent: it populates the catalogue with generic sample sneaker and apparel items, and (when `SEED_SUPER_ADMIN_EMAIL` and `SEED_SUPER_ADMIN_PASSWORD` are set in `server/.env`) creates the initial `super_admin` account.
 
 ### 6. Start the development servers
 
@@ -69,12 +80,21 @@ This builds `@reelkix/shared` and starts both the Fastify API server and the Vit
 
 ## Local URLs
 
+### Public App & API
 - **Client (Catalogue UI):** http://localhost:5173
 - **AI Vision Scan Page:** http://localhost:5173/scan (or click **Scan Item** in the header)
+- **Public Quotation Page:** http://localhost:5173/q/:code
 - **API Health Check:** http://localhost:3000/api/health
 - **API Readiness Check (DB):** http://localhost:3000/api/health/ready
 - **Products Endpoint:** http://localhost:3000/api/products
 - **Vision Scan Endpoint:** `POST http://localhost:3000/api/vision/scan` (`multipart/form-data`, field `image`)
+
+### Back-Office (Admin & Super Admin)
+- **Admin Login:** http://localhost:5173/admin/login
+- **Back-Office Home (redirects to Quotations):** http://localhost:5173/admin
+- **Quotation Queue & Manual Quoting (`admin`, `super_admin`):** http://localhost:5173/admin/quotations
+- **Product Management (`admin`, `super_admin`):** http://localhost:5173/admin/products
+- **Admin User Management (`super_admin` only):** http://localhost:5173/admin/users
 
 ## Using AI Vision Scan Locally
 
