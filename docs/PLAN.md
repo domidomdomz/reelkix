@@ -2054,7 +2054,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-xs uppercase tracking-wide text-neutral-500">{product.brand}</p>
         <h2 className="line-clamp-2 text-sm font-semibold">{product.name}</h2>
         <p className="text-xs text-neutral-600">
-          {product.conditionType === "replica" ? "Replica" : "Authentic"}
+          {product.conditionType === "replica" ? "UA" : "Authentic"}
           {product.factoryName ? ` · ${product.factoryName}` : ""}
         </p>
         <p className="font-bold">{formatPrice(product.priceCents, product.currency)}</p>

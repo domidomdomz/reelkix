@@ -29,7 +29,7 @@
 
 ### Flow A: Public Catalogue
 1. Customer visits `/catalogue` (or `/`).
-2. Can search by keyword and filter by `category` (Shoes, Apparel, Sunglasses, etc.), `condition_type` (Replica, Authentic), `brand`, and `price` range.
+2. Can search by keyword and filter by `category` (Shoes, Apparel, Sunglasses, etc.), `condition_type` (UA, Authentic), `brand`, and `price` range.
 3. Clicking a product shows full details: photos, model name, colorway, factory/batch name, available size range (factory-produced range, e.g. `US7 - US13`, `EU36 - EU45`, `S - XXL`; not inventory stock), price, category, an optional **Preferred size** input, and a **"Request Quote"** button that pre-fills a quotation.
 
 ### Flow B: Visual Scan & Quotation
@@ -96,11 +96,11 @@
 
 ### `products`
 - `id` (uuid, PK)
-- `sku` (text, unique, nullable) — e.g. `"DZ5485-612"` (optional for generic apparel/replicas)
+- `sku` (text, unique, nullable) — e.g. `"DZ5485-612"` (optional for generic apparel/UA items)
 - `name` (text, not null) — e.g. `"Air Jordan 1 High Chicago"`
 - `brand` (text, not null)
 - `category` (enum: `shoes` | `shirts` | `pants` | `sunglasses` | `apparel_other`, not null)
-- `condition_type` (enum: `replica` | `authentic`, not null)
+- `condition_type` (enum: `replica` [displayed as `UA`] | `authentic`, not null)
 - `factory_name` (text, nullable) — e.g. `"LJR"`, `"GX"`, or `null` for authentic
 - `colorway` (text, nullable)
 - `size_range` (text, nullable) — factory-produced size range, e.g. `"US7 - US13"`, `"EU36 - EU45"`, `"S - XXL"` (informational, not inventory stock)
