@@ -9,11 +9,14 @@ import type { Db } from "./shared/db/client.js";
 import { registerErrorHandler } from "./shared/middleware/error-handler.js";
 import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
+import type { VisionService } from "./modules/vision/vision.service.js";
+import { registerVisionRoutes } from "./modules/vision/vision.routes.js";
 
 export interface AppOptions {
   corsOrigin: string;
   db?: Db;
   catalogue?: CatalogueService;
+  vision?: VisionService;
   localUploadsDir?: string;
 }
 
@@ -53,6 +56,10 @@ export function buildApp(options: AppOptions): FastifyInstance {
 
   if (options.catalogue) {
     registerCatalogueRoutes(app, options.catalogue);
+  }
+
+  if (options.vision) {
+    registerVisionRoutes(app, options.vision);
   }
 
   if (options.localUploadsDir) {
