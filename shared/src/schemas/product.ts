@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { CONDITION_TYPES, PRODUCT_CATEGORIES } from "../constants.js";
+import { CONDITION_TYPES, PRODUCT_CATEGORIES, PRODUCT_SORT_OPTIONS } from "../constants.js";
 
 export const productCategorySchema = z.enum(PRODUCT_CATEGORIES);
 export const conditionTypeSchema = z.enum(CONDITION_TYPES);
+export const productSortSchema = z.enum(PRODUCT_SORT_OPTIONS);
 
 export const productSchema = z.object({
   id: z.string().uuid(),
@@ -31,6 +32,7 @@ export const productListQuerySchema = z
     brand: z.string().trim().max(60).optional(),
     minPriceCents: z.coerce.number().int().nonnegative().optional(),
     maxPriceCents: z.coerce.number().int().nonnegative().optional(),
+    sort: productSortSchema.optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(24),
   })

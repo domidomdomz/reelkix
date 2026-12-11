@@ -120,6 +120,10 @@ export function ScanPage() {
         <p className="text-sm text-neutral-600">
           Take a photo with your camera or upload from your gallery to identify sneakers or apparel.
         </p>
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+          Note: We use a free AI model to identify items, so please expect that it may make mistakes
+          sometimes.
+        </p>
       </div>
 
       {camera.status === "active" && (

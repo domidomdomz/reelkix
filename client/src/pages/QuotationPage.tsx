@@ -7,9 +7,7 @@ import { useAsync } from "../hooks/useAsync";
 import { fetchQuotation } from "../lib/api";
 import { formatPrice } from "../lib/format";
 import { buildQuoteSummary } from "../lib/quote-summary";
-
-const FB_URL: string = import.meta.env.VITE_FB_URL ?? "https://www.facebook.com/";
-const IG_URL: string = import.meta.env.VITE_IG_URL ?? "https://www.instagram.com/";
+import { FB_URL, IG_URL, TIKTOK_URL } from "../lib/social";
 
 function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("en-PH", {
@@ -163,8 +161,8 @@ export function QuotationPage() {
       <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
         <h2 className="text-base font-semibold">Share with reelkix</h2>
         <p className="text-sm text-neutral-600">
-          Copy your quotation summary and send it to our Facebook or Instagram page to proceed with
-          your order.
+          Copy your quotation summary and send it to our Facebook, Instagram, or TikTok page to
+          proceed with your order.
         </p>
 
         <button
@@ -186,14 +184,14 @@ export function QuotationPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <a
             href={FB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-50"
           >
-            Message reelkix on Facebook
+            Message on Facebook
           </a>
           <a
             href={IG_URL}
@@ -201,7 +199,15 @@ export function QuotationPage() {
             rel="noopener noreferrer"
             className="flex items-center justify-center rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-50"
           >
-            Message reelkix on Instagram
+            Message on Instagram
+          </a>
+          <a
+            href={TIKTOK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-50"
+          >
+            Message on TikTok
           </a>
         </div>
       </section>

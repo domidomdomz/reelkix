@@ -52,4 +52,10 @@ describe("ProductCard", () => {
     const html = renderCard({ ...baseProduct, colorway: null });
     expect(html).not.toContain("Black Mamba");
   });
+
+  it("displays UA for replica conditionType and Authentic for authentic", () => {
+    expect(renderCard()).toContain("UA");
+    expect(renderCard()).not.toContain("Replica");
+    expect(renderCard({ ...baseProduct, conditionType: "authentic" })).toContain("Authentic");
+  });
 });

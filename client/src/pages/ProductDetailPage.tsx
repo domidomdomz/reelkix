@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { PreferredSizeField } from "../components/PreferredSizeField";
 import { useProduct } from "../hooks/useProducts";
 import { createQuotationFromProduct } from "../lib/api";
-import { formatPrice } from "../lib/format";
+import { formatConditionType, formatPrice } from "../lib/format";
 
 export function ProductDetailPage() {
   const { id = "" } = useParams();
@@ -47,7 +47,7 @@ export function ProductDetailPage() {
         <dt className="text-neutral-500">SKU</dt>
         <dd>{product.sku ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Condition</dt>
-        <dd className="capitalize">{product.conditionType}</dd>
+        <dd>{formatConditionType(product.conditionType)}</dd>
         <dt className="text-neutral-500">Factory</dt>
         <dd>{product.factoryName ?? "Not applicable"}</dd>
         <dt className="text-neutral-500">Colorway</dt>

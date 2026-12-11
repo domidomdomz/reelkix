@@ -29,6 +29,16 @@ describe("productListQuerySchema", () => {
   it("rejects a limit above 50", () => {
     expect(productListQuerySchema.safeParse({ limit: "51" }).success).toBe(false);
   });
+
+  it("accepts valid sort options and rejects unknown ones", () => {
+    expect(productListQuerySchema.parse({ sort: "price_asc" })).toMatchObject({
+      sort: "price_asc",
+    });
+    expect(productListQuerySchema.parse({ sort: "date_desc" })).toMatchObject({
+      sort: "date_desc",
+    });
+    expect(productListQuerySchema.safeParse({ sort: "popularity" }).success).toBe(false);
+  });
 });
 
 describe("productSchema", () => {

@@ -17,7 +17,7 @@ import {
   updateAdminProduct,
   uploadAdminProductImage,
 } from "../../lib/admin-api";
-import { formatPrice } from "../../lib/format";
+import { formatConditionType, formatPrice } from "../../lib/format";
 
 function productToForm(product: Product): ProductFormState {
   return {
@@ -442,8 +442,9 @@ export function AdminProductsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs capitalize text-neutral-700">
-                        {product.category} · {product.conditionType}
+                      <td className="px-4 py-3 text-xs text-neutral-700">
+                        <span className="capitalize">{product.category}</span> ·{" "}
+                        {formatConditionType(product.conditionType)}
                       </td>
                       <td className="px-4 py-3 text-xs text-neutral-600">
                         <div>{product.factoryName ?? "—"}</div>

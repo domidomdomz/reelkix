@@ -1,6 +1,8 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RequireRole } from "./auth/RequireRole";
+import { SocialIcon } from "./components/SocialIcon";
+import { SOCIAL_LINKS } from "./lib/social";
 import { CataloguePage } from "./pages/CataloguePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
@@ -16,16 +18,41 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <header className="sticky top-0 z-10 border-b border-neutral-200 bg-white">
-          <nav className="mx-auto flex max-w-6xl items-center justify-between p-4">
-            <Link to="/" className="text-lg font-bold tracking-tight">
-              reelkix
-            </Link>
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 p-4">
             <Link
-              to="/scan"
-              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+              to="/"
+              className="inline-flex items-baseline text-2xl font-bold tracking-tight text-neutral-900"
+              aria-label="reelkix home"
             >
-              Scan Item
+              <span>reelkix</span>
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block h-2.5 w-2.5 -translate-y-2 rounded-full bg-red-600"
+              />
             </Link>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5 text-neutral-600 sm:gap-2">
+                {SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.id}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    title={social.label}
+                    className="rounded-lg p-1.5 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+                  >
+                    <SocialIcon id={social.id} className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
+              <Link
+                to="/scan"
+                className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+              >
+                Scan Item
+              </Link>
+            </div>
           </nav>
         </header>
         <main className="min-h-screen">

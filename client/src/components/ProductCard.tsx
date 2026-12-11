@@ -1,6 +1,6 @@
 import type { Product } from "@reelkix/shared";
 import { Link } from "react-router-dom";
-import { formatPrice } from "../lib/format";
+import { formatConditionType, formatPrice } from "../lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
   const imageUrl = product.imageUrls[0];
@@ -22,7 +22,7 @@ export function ProductCard({ product }: { product: Product }) {
           <p className="line-clamp-1 text-xs text-neutral-500">{product.colorway}</p>
         ) : null}
         <p className="text-xs text-neutral-600">
-          {product.conditionType === "replica" ? "Replica" : "Authentic"}
+          {formatConditionType(product.conditionType)}
           {product.factoryName ? ` · ${product.factoryName}` : ""}
         </p>
         <p className="font-bold">{formatPrice(product.priceCents, product.currency)}</p>

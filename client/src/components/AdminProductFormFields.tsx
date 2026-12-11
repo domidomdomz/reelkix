@@ -3,6 +3,7 @@ import {
   PRODUCT_CATEGORIES,
   type Product,
 } from "@reelkix/shared";
+import { formatConditionType } from "../lib/format";
 
 export interface ProductFormState {
   name: string;
@@ -146,7 +147,7 @@ export function AdminProductFormFields({
         >
           {CONDITION_TYPES.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {formatConditionType(item)}
             </option>
           ))}
         </select>

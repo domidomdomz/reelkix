@@ -1,9 +1,10 @@
 import { CONDITION_TYPES, PRODUCT_CATEGORIES } from "@reelkix/shared";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { formatConditionType } from "../lib/format";
 
 const TEXT_FIELDS = ["q", "brand"] as const;
-const SELECT_FIELDS = ["category", "conditionType"] as const;
+const SELECT_FIELDS = ["category", "conditionType", "sort"] as const;
 
 export function FilterBar() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -60,7 +61,7 @@ export function FilterBar() {
         <option value="">Any condition</option>
         {CONDITION_TYPES.map((condition) => (
           <option key={condition} value={condition}>
-            {condition}
+            {formatConditionType(condition)}
           </option>
         ))}
       </select>
@@ -88,6 +89,23 @@ export function FilterBar() {
           className="w-full rounded-lg border border-neutral-300 p-2"
         />
       </div>
+      <select
+        name="sort"
+        aria-label="Sort by"
+        defaultValue={searchParams.get("sort") ?? ""}
+        onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        className="rounded-lg border border-neutral-300 p-2"
+      >
+        <option value="">Sort by: Default</option>
+        <option value="date_desc">Date: Newest first</option>
+        <option value="date_asc">Date: Oldest first</option>
+        <option value="price_asc">Price: Low to high</option>
+        <option value="price_desc">Price: High to low</option>
+        <option value="name_asc">Model Name: A–Z</option>
+        <option value="name_desc">Model Name: Z–A</option>
+        <option value="brand_asc">Brand Name: A–Z</option>
+        <option value="brand_desc">Brand Name: Z–A</option>
+      </select>
       <button type="submit" className="rounded-lg bg-neutral-900 p-2 font-semibold text-white">
         Apply
       </button>

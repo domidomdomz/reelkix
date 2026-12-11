@@ -1,5 +1,5 @@
-import { and, asc, count, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
-import type { ProductListQuery } from "@reelkix/shared";
+import { and, asc, count, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import type { ProductListQuery, ProductSortOption } from "@reelkix/shared";
 import type { Db } from "../../shared/db/client.js";
 import { products, type ProductRow } from "../../shared/db/schema.js";
 
@@ -30,6 +30,28 @@ export function buildProductFilters(query: ProductListQuery): SQL[] {
   return filters;
 }
 
+export function buildProductOrderBy(sort?: ProductSortOption): SQL[] {
+  switch (sort) {
+    case "date_desc":
+      return [desc(products.createdAt), asc(products.id)];
+    case "date_asc":
+      return [asc(products.createdAt), asc(products.id)];
+    case "price_asc":
+      return [asc(products.priceCents), asc(products.id)];
+    case "price_desc":
+      return [desc(products.priceCents), asc(products.id)];
+    case "name_asc":
+      return [asc(products.name), asc(products.id)];
+    case "name_desc":
+      return [desc(products.name), asc(products.id)];
+    case "brand_desc":
+      return [desc(products.brand), asc(products.name), asc(products.id)];
+    case "brand_asc":
+    default:
+      return [asc(products.brand), asc(products.name), asc(products.id)];
+  }
+}
+
 export async function findProducts(
   db: Db,
   query: ProductListQuery,
@@ -42,7 +64,7 @@ export async function findProducts(
       .select()
       .from(products)
       .where(where)
-      .orderBy(asc(products.brand), asc(products.name), asc(products.id))
+      .orderBy(...buildProductOrderBy(query.sort))
       .limit(query.limit)
       .offset(offset),
     db.select({ total: count() }).from(products).where(where),
