@@ -55,7 +55,8 @@ flowchart LR
 
 ### Task 2.2: Storage Adapter
 - **Files:** [server/src/shared/storage/storage.interface.ts](server/src/shared/storage/storage.interface.ts), [server/src/shared/storage/local-disk.storage.ts](server/src/shared/storage/local-disk.storage.ts), [server/src/shared/storage/s3-compatible.storage.ts](server/src/shared/storage/s3-compatible.storage.ts), [server/src/shared/storage/storage.factory.ts](server/src/shared/storage/storage.factory.ts)
-- **Produces:** `StorageAdapter.uploadImage({ buffer, mimeType, prefix }) -> { key, url }`.
+- **Produces:** `StorageAdapter.uploadImage({ buffer, mimeType, prefix }) -> { key, url }`. In local mode, `@fastify/static` serves `server/uploads/` at `/uploads/` so returned URLs load in the browser.
+- **TDD:** Local adapter writes to `uploads/` and returns a URL; unsupported MIME type throws; `GET /uploads/<key>` returns the image; traversal keys like `../secret` return `404`.
 - **TDD:** Verify local disk write + URL generation and unsupported MIME rejection; test R2 adapter with stubbed S3 client.
 
 ### Task 2.3: VisionProvider, Gemini Adapter & Mock

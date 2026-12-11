@@ -2356,10 +2356,10 @@ git commit -m "docs: add local setup and run instructions to README"
 
 ### Task 2.2: Storage Adapter
 
-**Files:** Create `server/src/shared/storage/storage.interface.ts`, `local-disk.storage.ts`, `s3-compatible.storage.ts`, `storage.factory.ts`, and tests `local-disk.storage.test.ts`. Modify `server/src/config.ts` (add `STORAGE_DRIVER: "local" | "r2"`, `STORAGE_PUBLIC_BASE_URL`, and R2 credentials as optional strings).
+**Files:** Create `server/src/shared/storage/storage.interface.ts`, `local-disk.storage.ts`, `s3-compatible.storage.ts`, `storage.factory.ts`, and tests `local-disk.storage.test.ts`. Modify `server/src/config.ts` (add `STORAGE_DRIVER: "local" | "r2"`, `STORAGE_PUBLIC_BASE_URL`, and R2 credentials as optional strings). Modify `server/src/app.ts` to register `@fastify/static` serving `server/uploads/` under the `/uploads/` URL prefix when `STORAGE_DRIVER=local`.
 **Interfaces:** `StorageAdapter.uploadImage(input: { buffer: Buffer; mimeType: "image/jpeg" | "image/png" | "image/webp"; prefix: string }): Promise<{ key: string; url: string }>`.
-- [ ] Test first: local adapter writes into a temp `uploads/` folder and returns a URL under `STORAGE_PUBLIC_BASE_URL`; an unsupported MIME type throws.
-- [ ] Implement local adapter and R2 adapter. The R2 adapter is tested with a stubbed S3 client. `uploads/` is already in `.gitignore`.
+- [ ] Test first: local adapter writes into a temp `uploads/` folder and returns a URL under `STORAGE_PUBLIC_BASE_URL`; an unsupported MIME type throws; `GET /uploads/<key>` returns `200` with the image bytes and `Content-Type` set; path traversal keys such as `../secret` return `404`.
+- [ ] Implement local adapter and R2 adapter. Register `@fastify/static` (root: `server/uploads/`, prefix: `/uploads/`) only when `STORAGE_DRIVER=local`, so local files are served to the browser in development. The R2 adapter is tested with a stubbed S3 client. `uploads/` is already in `.gitignore`.
 
 ### Task 2.3: VisionProvider, Gemini Adapter, and Mock
 
@@ -2476,7 +2476,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 ### Task 4.4: Admin Product CRUD
 
-**Files:** Create `shared/src/schemas/product-admin.ts` (create and update schemas, `slug` derived from name when omitted), `server/src/modules/admin/admin-products.routes.ts`, `admin-products.service.ts`, `admin-products.test.ts`.
+**Files:** Create `shared/src/schemas/product-admin.ts` (create and update schemas, including optional unique `sku` and `slug` derived from name when omitted), `server/src/modules/admin/admin-products.routes.ts`, `admin-products.service.ts`, `admin-products.test.ts`.
 **Interfaces:** `GET /api/admin/products`, `POST`, `PATCH /:id`, `DELETE /:id` (archive: sets `isAvailable = false`). Image upload uses `StorageAdapter` and appends to `imageUrls`.
 - [ ] Test first: create with aliases returns `201`; duplicate slug returns `409`; PATCH updates price; DELETE hides the product from the public catalogue; `admin` and `super_admin` can both use these routes.
 - [ ] Implement.
