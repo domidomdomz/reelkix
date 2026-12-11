@@ -97,7 +97,7 @@ export function buildApp(options: AppOptions): FastifyInstance {
   if (options.quotations) {
     registerQuotationRoutes(app, options.quotations);
     if (options.jwtSecret) {
-      registerAdminQuotationRoutes(app, options.quotations);
+      registerAdminQuotationRoutes(app, options.quotations, options.adminProducts);
     }
   }
 

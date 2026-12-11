@@ -1,6 +1,6 @@
 ---
 name: Phase 5 Polish & Free-Tier Deploy
-overview: Add GitHub Actions CI with Postgres 16 service, write portfolio-grade README and hygiene checks, deploy on free-tier hosting, and verify all 5 flows on a physical phone over HTTPS.
+overview: Add GitHub Actions CI with Postgres 16 service, write portfolio-grade README and hygiene checks, deploy on free-tier hosting, and verify all 6 flows (including create product from quotation) on a physical phone / admin session over HTTPS.
 todos:
   - id: phase5-ci
     content: "Task 5.1: Add .github/workflows/ci.yml running typecheck, lint, and test with Postgres 16 service"
@@ -12,7 +12,7 @@ todos:
     content: "Task 5.3: Deploy DB (Neon/Supabase), Storage (R2/Supabase), Server (Render/Koyeb), and Client (Vercel/CF Pages)"
     status: pending
   - id: phase5-mobile-qa
-    content: "Task 5.4: Create docs/QA-CHECKLIST.md and verify all 5 end-to-end flows on a real phone over HTTPS"
+    content: "Task 5.4: Create docs/QA-CHECKLIST.md and verify all 6 end-to-end flows (incl. create product from quotation) over HTTPS"
     status: pending
 ---
 
@@ -46,10 +46,11 @@ todos:
 
 ### Task 5.4: Real-Device Mobile Verification
 - **Files:** [docs/QA-CHECKLIST.md](docs/QA-CHECKLIST.md)
-- **Details:** On a physical phone over HTTPS, verify and record pass/fail for:
+- **Details:** On a physical phone / admin session over HTTPS, verify and record pass/fail for:
   1. Browse, search, and filter the public catalogue.
   2. Front/back camera toggle and gallery upload on `/scan`.
   3. Scan a quotation's QR code with the phone camera to open `/q/:code`.
   4. Copy quote summary and share to social media.
   5. Log in at `/admin`, price a pending quotation, and confirm `/q/:code` updates.
-- **Verify:** All 5 flows pass without console or network errors.
+  6. From a quotation, add a product to the catalogue with AI-pre-filled fields (customer photo reused once; replacement upload once).
+- **Verify:** All 6 flows pass without console or network errors.

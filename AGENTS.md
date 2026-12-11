@@ -21,7 +21,7 @@ server/src/
     catalogue/     # Public product listing, filtering, search
     vision/        # VisionProvider adapter + DB product matching
     quotations/    # Quotation creation, RKX-... ID, QR payload, public lookup
-    admin/         # Auth, RBAC (admin / super_admin), product CRUD, manual quotes
+    admin/         # Auth, RBAC (admin / super_admin), product CRUD, manual quotes, create product from quotation
   shared/
     db/            # Drizzle client, schema, migrations
     storage/       # Object storage adapter

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_CURRENCY } from "../constants.js";
-import { conditionTypeSchema, productCategorySchema } from "./product.js";
+import { conditionTypeSchema, productCategorySchema, productSchema } from "./product.js";
+import { quotationAdminSchema, type QuotationAdmin } from "./quotation.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -89,3 +90,106 @@ export const adminProductListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(24),
 });
 export type AdminProductListQuery = z.infer<typeof adminProductListQuerySchema>;
+
+export interface ProductPrefillFromQuotation {
+  name: string | null;
+  brand: string | null;
+  category: z.infer<typeof productCategorySchema>;
+  conditionType: z.infer<typeof conditionTypeSchema>;
+  factoryName: string | null;
+  colorway: string | null;
+  priceCents: number | null;
+  aliases: string[];
+  customerImageUrl: string | null;
+}
+
+export function buildProductPrefillFromQuotation(
+  quotation: Pick<
+    QuotationAdmin,
+    | "aiResult"
+    | "quotedModelName"
+    | "quotedFactoryName"
+    | "quotedPriceCents"
+    | "customerImageUrl"
+  >,
+): ProductPrefillFromQuotation {
+  const ai = quotation.aiResult;
+  const name = quotation.quotedModelName?.trim() || ai?.modelName?.trim() || null;
+  const brand = ai?.brand?.trim() || null;
+  const category = ai?.category ?? "shoes";
+  const factoryName = quotation.quotedFactoryName?.trim() || null;
+  const colorway = ai?.colorway?.trim() || null;
+  const priceCents = quotation.quotedPriceCents ?? null;
+
+  const candidateAliases: string[] = [];
+  if (ai?.modelName?.trim()) {
+    candidateAliases.push(ai.modelName.trim());
+  }
+  if (ai?.topCandidates) {
+    for (const candidate of ai.topCandidates) {
+      const trimmed = candidate.trim();
+      if (trimmed) candidateAliases.push(trimmed);
+    }
+  }
+
+  const seen = new Set<string>();
+  if (name) {
+    seen.add(name.toLowerCase());
+  }
+  const aliases: string[] = [];
+  for (const alias of candidateAliases) {
+    const key = alias.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      aliases.push(alias);
+    }
+  }
+
+  return {
+    name,
+    brand,
+    category,
+    conditionType: "replica",
+    factoryName,
+    colorway,
+    priceCents,
+    aliases,
+    customerImageUrl: quotation.customerImageUrl ?? null,
+  };
+}
+
+export const createProductFromQuotationSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1)
+    .max(120)
+    .regex(SLUG_REGEX, "Slug must be lowercase letters, numbers, and hyphens")
+    .optional(),
+  sku: optionalNullableTrimmedString(64),
+  name: z.string().trim().min(1).max(200).optional(),
+  brand: z.string().trim().min(1).max(100).optional(),
+  category: productCategorySchema.optional(),
+  conditionType: conditionTypeSchema.optional(),
+  factoryName: optionalNullableTrimmedString(120),
+  colorway: optionalNullableTrimmedString(120),
+  sizeRange: optionalNullableTrimmedString(80),
+  priceCents: z.number().int().nonnegative().optional(),
+  currency: z.string().trim().toUpperCase().length(3).optional(),
+  aliases: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
+  isAvailable: z.boolean().optional(),
+  reuseCustomerImage: z.boolean().default(true),
+  linkQuotation: z.boolean().default(true),
+});
+export type CreateProductFromQuotationInput = z.infer<
+  typeof createProductFromQuotationSchema
+>;
+
+export const createProductFromQuotationResponseSchema = z.object({
+  product: productSchema,
+  quotation: quotationAdminSchema,
+});
+export type CreateProductFromQuotationResponse = z.infer<
+  typeof createProductFromQuotationResponseSchema
+>;

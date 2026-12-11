@@ -15,7 +15,7 @@
 | 1. Foundation & Catalogue | Runnable monorepo, DB schema, seed data, public catalogue | Full bite-sized steps with code (below) |
 | 2. AI Vision & Matching | Photo scan with camera or gallery, vision result, product match | Task-level; expand to bite-sized steps before starting |
 | 3. Quotations & QR | `RKX-` quotations, snapshotted prices, `/q/:code` page with QR | Task-level; expand before starting |
-| 4. Back-Office & RBAC | Admin login, product CRUD, manual quoting, super admin users | Task-level; expand before starting |
+| 4. Back-Office & RBAC | Admin login, product CRUD, manual quoting, create product from quotation, super admin users | Task-level; expand before starting |
 | 5. Portfolio & Deployment | CI, README, free-tier deploy, real-phone verification | Task-level; expand before starting |
 
 Phases 2 to 5 depend on code that Phase 1 creates, so their exact file contents are best written once that code exists. Expand each phase into bite-sized steps at the start of that phase.
@@ -2480,11 +2480,11 @@ git commit -m "docs: add local setup and run instructions to README"
 
 # Phase 4: Back-Office (Admin & Super Admin)
 
-**Goal:** A role-restricted back-office. `admin` manages products and fulfills pending quotes. `super_admin` also manages admin accounts.
+**Goal:** A role-restricted back-office. `admin` manages products and fulfills pending quotes (including creating catalogue products from quotation / AI Vision data). `super_admin` also manages admin accounts.
 
 **Role boundaries:**
 
-- `admin`: log in and out, product CRUD, quotation queue, manual quote (set model, factory, price, notes, and status `QUOTED` or `UNAVAILABLE`).
+- `admin`: log in and out, product CRUD, quotation queue, manual quote (set model, factory, price, notes, and status `QUOTED` or `UNAVAILABLE`), and create a product from a quotation (pre-fill from AI Vision / quote snapshot; reuse customer photo or upload a replacement).
 - `super_admin`: everything `admin` can do, plus list, create, and deactivate admin accounts.
 
 **Tech Stack additions:** `@fastify/jwt`, `@fastify/cookie`, `@node-rs/argon2` (password hashing).
@@ -2538,7 +2538,16 @@ git commit -m "docs: add local setup and run instructions to README"
 - [ ] Test first: `super_admin` can create and deactivate an admin; `admin` gets `403`; self-deactivation returns `409`; `RequireRole` redirects an anonymous visitor to `/admin/login`.
 - [ ] Implement the pages and verify the full flow: log in, add a product, see a pending quotation, price it, and confirm the public `/q/:code` page updates.
 
-**Phase 4 Done When:** Anonymous requests to `/api/admin/`* return `401`, `admin` cannot reach `super_admin` routes, and a manual quote shows on the public page. `npm run typecheck`, `npm run lint`, and `npm test` pass.
+### Task 4.7: Create Product from Quotation
+
+**Files:** Extend `server/src/modules/admin/admin-quotations.routes.ts` (and/or `admin-products.routes.ts`) with a create-from-quotation path; extend `admin-products.service.ts` / `QuotationsService` as needed; update `client/src/pages/admin/AdminQuotationsPage.tsx` (and product form reuse) with an **Add to catalogue** action. Tests in `admin-quotations.test.ts` and/or `admin-products.test.ts`.
+**Interfaces:** From a quotation detail/queue row, open product create pre-filled from `ai_result` (`category`, `brand`, `model_name` → name, `colorway`, aliases from `top_candidates` / model text) and quote snapshot fields when present. Image choice: reuse `customer_image_url` into `image_urls`, or upload a replacement via `StorageAdapter`. After create, optionally set `matched_product_id` on the source quotation when appropriate.
+**Depends on:** Task 4.4 (product CRUD + image upload) and Task 4.5 / 4.6 (quotation queue UI).
+
+- [ ] Test first: pre-fill maps AI Vision fields into the create payload; reusing the customer image stores that URL on the product; overwriting uploads a new object-storage URL; creating a product from a quotation with no `ai_result` still works when snapshot fields exist (or returns a clear validation error when nothing usable is present).
+- [ ] Implement the API + Quotations page CTA and verify the new product appears in the public catalogue.
+
+**Phase 4 Done When:** Anonymous requests to `/api/admin/`* return `401`, `admin` cannot reach `super_admin` routes, a manual quote shows on the public page, and an admin can create a catalogue product from a quotation with AI-pre-filled fields and either the customer photo or a replacement image. `npm run typecheck`, `npm run lint`, and `npm test` pass.
 
 ---
 
@@ -2580,12 +2589,13 @@ git commit -m "docs: add local setup and run instructions to README"
 
 **Files:** Create `docs/QA-CHECKLIST.md` with the steps below.
 
-- [ ] On a physical phone over HTTPS, complete these flows and record pass or fail:
+- [ ] On a physical phone / admin session over HTTPS, complete these flows and record pass or fail:
   1. Browse, search, and filter the public catalogue.
   2. Use the front and back camera on `/scan`, and use gallery upload.
   3. Scan a quotation's QR code with the phone camera and open `/q/:code`.
   4. Copy the quote summary and share it to social media.
   5. Log in at `/admin`, price a pending quotation, and confirm the public page updates.
+  6. From a quotation, add a product to the catalogue with AI-pre-filled fields; once with the customer photo reused, once with a replacement upload.
 - [ ] Fix any failures as separate commits, then re-run the checklist.
 
-**Phase 5 Done When:** CI is green on the default branch, the live URLs are reachable over HTTPS, and all five checklist flows pass on a real phone.
+**Phase 5 Done When:** CI is green on the default branch, the live URLs are reachable over HTTPS, and all six checklist flows pass (customer flows on a real phone; admin catalogue-from-quotation verified in back-office).

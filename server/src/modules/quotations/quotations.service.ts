@@ -34,12 +34,14 @@ export interface QuotationsService {
   createFromProduct(productId: string): Promise<QuotationPublic | null>;
   createFromScan(input: CreateFromScanInput): Promise<QuotationPublic>;
   getByCode(code: string): Promise<QuotationPublic | null>;
+  getForAdminById(id: string): Promise<QuotationAdmin | null>;
   listForAdmin(filters: AdminQuotationListQuery): Promise<AdminQuotationListResponse>;
   updateManualQuote(
     id: string,
     input: ManualQuoteUpdateInput,
     actorUserId: string,
   ): Promise<QuotationAdmin | null>;
+  linkMatchedProduct(id: string, productId: string): Promise<QuotationAdmin | null>;
 }
 
 export interface QuotationsServiceOptions {
@@ -187,6 +189,12 @@ export function createQuotationsService(
       return toPublicQuotation(row, now());
     },
 
+    async getForAdminById(id) {
+      const row = await findQuotationById(db, id);
+      if (!row) return null;
+      return toAdminQuotation(row, now());
+    },
+
     async listForAdmin(filters) {
       const currentTime = now();
       const { rows, total } = await listQuotations(db, {
@@ -239,6 +247,16 @@ export function createQuotationsService(
         updatedAt: currentTime,
       });
 
+      if (!updated) return null;
+      return toAdminQuotation(updated, currentTime);
+    },
+
+    async linkMatchedProduct(id, productId) {
+      const currentTime = now();
+      const updated = await updateQuotationById(db, id, {
+        matchedProductId: productId,
+        updatedAt: currentTime,
+      });
       if (!updated) return null;
       return toAdminQuotation(updated, currentTime);
     },

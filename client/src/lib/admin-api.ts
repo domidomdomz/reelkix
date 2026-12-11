@@ -3,6 +3,7 @@ import {
   adminUserListResponseSchema,
   adminUserSchema,
   authResponseSchema,
+  createProductFromQuotationResponseSchema,
   productListResponseSchema,
   productSchema,
   quotationAdminSchema,
@@ -13,6 +14,8 @@ import {
   type AdminUserListResponse,
   type AuthUser,
   type CreateAdminUserInput,
+  type CreateProductFromQuotationInput,
+  type CreateProductFromQuotationResponse,
   type CreateProductInput,
   type ManualQuoteUpdateInput,
   type Product,
@@ -195,6 +198,20 @@ export async function updateAdminQuotation(
     body: JSON.stringify(input),
   });
   return quotationAdminSchema.parse(body);
+}
+
+export async function createProductFromQuotation(
+  quotationId: string,
+  input: Partial<CreateProductFromQuotationInput>,
+): Promise<CreateProductFromQuotationResponse> {
+  const body = await adminFetchJson(
+    `/api/admin/quotations/${encodeURIComponent(quotationId)}/product`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  return createProductFromQuotationResponseSchema.parse(body);
 }
 
 export async function fetchAdminUsers(signal?: AbortSignal): Promise<AdminUserListResponse> {

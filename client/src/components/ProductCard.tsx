@@ -3,15 +3,24 @@ import { Link } from "react-router-dom";
 import { formatPrice } from "../lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
+  const imageUrl = product.imageUrls[0];
+
   return (
     <Link
       to={`/products/${product.id}`}
       className="block overflow-hidden rounded-xl border border-neutral-200 bg-white"
     >
-      <div className="aspect-square bg-neutral-100" aria-hidden="true" />
+      <div className="aspect-square bg-neutral-100">
+        {imageUrl ? (
+          <img src={imageUrl} alt={product.name} className="h-full w-full object-cover" />
+        ) : null}
+      </div>
       <div className="space-y-1 p-3">
         <p className="text-xs uppercase tracking-wide text-neutral-500">{product.brand}</p>
         <h2 className="line-clamp-2 text-sm font-semibold">{product.name}</h2>
+        {product.colorway ? (
+          <p className="line-clamp-1 text-xs text-neutral-500">{product.colorway}</p>
+        ) : null}
         <p className="text-xs text-neutral-600">
           {product.conditionType === "replica" ? "Replica" : "Authentic"}
           {product.factoryName ? ` · ${product.factoryName}` : ""}

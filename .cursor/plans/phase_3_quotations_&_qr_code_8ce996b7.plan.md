@@ -22,6 +22,8 @@ todos:
 
 **Goal:** Every catalogue "Request quote" action and every AI scan creates a persisted quotation with a unique `RKX-XXXXX` code, snapshotted pricing, a public `/q/:code` page, a scannable QR code, and one-tap copy/share to reelkix social media.
 
+**Downstream (Phase 4 Task 4.7):** Admin Quotations UI can create a catalogue product from a quotation, pre-filling from `aiResult` / quote snapshot fields and optionally reusing `customerImageUrl` or uploading a replacement. Persist those fields on every scan-created quotation.
+
 **Architecture:** `quotations` module owns its repository and exposes `QuotationsService` (`createFromProduct`, `createFromScan`, `getByCode`, `updateManualQuote`). Other modules call only this service interface.
 
 **Tech Stack Additions:** `qrcode.react` (client).

@@ -1,17 +1,28 @@
 import {
   DEFAULT_CURRENCY,
   QUOTATION_STATUSES,
+  buildProductPrefillFromQuotation,
   type QuotationAdmin,
   type QuotationStatus,
 } from "@reelkix/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { AdminLayout } from "../../components/AdminLayout";
+import {
+  AdminProductFormFields,
+  type ProductFormState,
+} from "../../components/AdminProductFormFields";
 import { StatusPill } from "../../components/StatusPill";
-import { fetchAdminQuotations, updateAdminQuotation } from "../../lib/admin-api";
+import {
+  createProductFromQuotation,
+  fetchAdminQuotations,
+  updateAdminQuotation,
+  uploadAdminProductImage,
+} from "../../lib/admin-api";
 import { formatPrice } from "../../lib/format";
 
 type StatusFilter = QuotationStatus | "ALL";
+type ImageChoice = "reuse" | "upload" | "none";
 
 interface QuoteDraft {
   quotedModelName: string;
@@ -30,6 +41,24 @@ function createDraftFromQuotation(q: QuotationAdmin): QuoteDraft {
   };
 }
 
+function createProductFormFromQuotation(q: QuotationAdmin): ProductFormState {
+  const prefill = buildProductPrefillFromQuotation(q);
+  return {
+    name: prefill.name ?? "",
+    brand: prefill.brand ?? "",
+    slug: "",
+    sku: "",
+    category: prefill.category,
+    conditionType: prefill.conditionType,
+    factoryName: prefill.factoryName ?? "",
+    colorway: prefill.colorway ?? "",
+    sizeRange: "",
+    pricePhp: prefill.priceCents !== null ? String(prefill.priceCents / 100) : "",
+    aliases: prefill.aliases.join(", "),
+    isAvailable: true,
+  };
+}
+
 export function AdminQuotationsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("PENDING_QUOTE");
   const [quotations, setQuotations] = useState<QuotationAdmin[]>([]);
@@ -42,6 +71,14 @@ export function AdminQuotationsPage() {
   const [draft, setDraft] = useState<QuoteDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const [creatingProductForId, setCreatingProductForId] = useState<string | null>(null);
+  const [productForm, setProductForm] = useState<ProductFormState | null>(null);
+  const [imageChoice, setImageChoice] = useState<ImageChoice>("reuse");
+  const [replacementFile, setReplacementFile] = useState<File | null>(null);
+  const [linkQuotation, setLinkQuotation] = useState(true);
+  const [creatingProduct, setCreatingProduct] = useState(false);
+  const [productFormError, setProductFormError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,6 +107,7 @@ export function AdminQuotationsPage() {
   }, [statusFilter]);
 
   function openQuoteEditor(quotation: QuotationAdmin) {
+    closeProductCreator();
     setEditingId(quotation.id);
     setDraft(createDraftFromQuotation(quotation));
     setFormError(null);
@@ -79,6 +117,93 @@ export function AdminQuotationsPage() {
     setEditingId(null);
     setDraft(null);
     setFormError(null);
+  }
+
+  function openProductCreator(quotation: QuotationAdmin) {
+    closeQuoteEditor();
+    setCreatingProductForId(quotation.id);
+    setProductForm(createProductFormFromQuotation(quotation));
+    setImageChoice(quotation.customerImageUrl ? "reuse" : "none");
+    setReplacementFile(null);
+    setLinkQuotation(true);
+    setProductFormError(null);
+  }
+
+  function closeProductCreator() {
+    setCreatingProductForId(null);
+    setProductForm(null);
+    setReplacementFile(null);
+    setProductFormError(null);
+  }
+
+  async function handleCreateProduct(
+    event: FormEvent<HTMLFormElement>,
+    quotation: QuotationAdmin,
+  ) {
+    event.preventDefault();
+    if (!productForm) return;
+
+    setProductFormError(null);
+    setFeedback(null);
+
+    const parsedPrice = Number(productForm.pricePhp);
+    if (!productForm.pricePhp.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      setProductFormError("Please enter a valid non-negative price in PHP.");
+      return;
+    }
+
+    if (imageChoice === "upload" && !replacementFile) {
+      setProductFormError("Please select a replacement image file to upload.");
+      return;
+    }
+
+    const aliases = productForm.aliases
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+
+    setCreatingProduct(true);
+    try {
+      const { product, quotation: updatedQuotation } = await createProductFromQuotation(
+        quotation.id,
+        {
+          name: productForm.name.trim(),
+          brand: productForm.brand.trim(),
+          slug: productForm.slug.trim() || undefined,
+          sku: productForm.sku.trim() || null,
+          category: productForm.category,
+          conditionType: productForm.conditionType,
+          factoryName: productForm.factoryName.trim() || null,
+          colorway: productForm.colorway.trim() || null,
+          sizeRange: productForm.sizeRange.trim() || null,
+          priceCents: Math.round(parsedPrice * 100),
+          currency: DEFAULT_CURRENCY,
+          aliases,
+          isAvailable: productForm.isAvailable,
+          reuseCustomerImage: imageChoice === "reuse",
+          linkQuotation,
+        },
+      );
+
+      if (imageChoice === "upload" && replacementFile) {
+        await uploadAdminProductImage(product.id, replacementFile);
+      }
+
+      setQuotations((prev) =>
+        prev.map((item) => (item.id === updatedQuotation.id ? updatedQuotation : item)),
+      );
+      closeProductCreator();
+      setFeedback({
+        message: `Added "${product.name}" to the catalogue.`,
+        code: updatedQuotation.code,
+      });
+    } catch (err) {
+      setProductFormError(
+        err instanceof Error ? err.message : "Failed to create product from quotation",
+      );
+    } finally {
+      setCreatingProduct(false);
+    }
   }
 
   async function handleSaveQuote(event: FormEvent<HTMLFormElement>, quotation: QuotationAdmin) {
@@ -167,6 +292,7 @@ export function AdminQuotationsPage() {
               onClick={() => {
                 setStatusFilter(option);
                 closeQuoteEditor();
+                closeProductCreator();
               }}
               className={`rounded-md px-3 py-1.5 font-medium ${
                 statusFilter === option
@@ -219,6 +345,8 @@ export function AdminQuotationsPage() {
         <ul className="space-y-4">
           {quotations.map((quotation) => {
             const isEditing = editingId === quotation.id && draft !== null;
+            const isCreatingProduct =
+              creatingProductForId === quotation.id && productForm !== null;
 
             return (
               <li
@@ -246,6 +374,11 @@ export function AdminQuotationsPage() {
                         <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">
                           {quotation.source}
                         </span>
+                        {quotation.matchedProductId && (
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                            Linked to catalogue
+                          </span>
+                        )}
                       </div>
 
                       <div className="text-sm font-medium text-neutral-900">
@@ -291,7 +424,25 @@ export function AdminQuotationsPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!isCreatingProduct ? (
+                      <button
+                        type="button"
+                        onClick={() => openProductCreator(quotation)}
+                        className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50"
+                      >
+                        Add to catalogue
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={closeProductCreator}
+                        className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                      >
+                        Cancel Product
+                      </button>
+                    )}
+
                     {!isEditing ? (
                       <button
                         type="button"
@@ -311,6 +462,119 @@ export function AdminQuotationsPage() {
                     )}
                   </div>
                 </div>
+
+                {isCreatingProduct && productForm && (
+                  <form
+                    onSubmit={(e) => handleCreateProduct(e, quotation)}
+                    className="mt-4 grid gap-3 border-t border-neutral-200 pt-4 md:grid-cols-3"
+                  >
+                    <div className="md:col-span-3">
+                      <h3 className="text-sm font-semibold text-neutral-900">
+                        Add to Catalogue from {quotation.code}
+                      </h3>
+                      <p className="text-xs text-neutral-600">
+                        Pre-filled from AI Vision and quote snapshot. Review and adjust before saving.
+                      </p>
+                    </div>
+
+                    <AdminProductFormFields
+                      idPrefix={`qprod-${quotation.id}`}
+                      form={productForm}
+                      onChange={setProductForm}
+                    />
+
+                    <fieldset className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 md:col-span-3">
+                      <legend className="px-1 text-xs font-semibold text-neutral-700">
+                        Product Photo
+                      </legend>
+                      <div className="flex flex-wrap gap-4 text-xs text-neutral-800">
+                        {quotation.customerImageUrl && (
+                          <label className="inline-flex items-center gap-1.5">
+                            <input
+                              type="radio"
+                              name={`img-choice-${quotation.id}`}
+                              checked={imageChoice === "reuse"}
+                              onChange={() => {
+                                setImageChoice("reuse");
+                                setReplacementFile(null);
+                              }}
+                            />
+                            Reuse customer photo
+                          </label>
+                        )}
+                        <label className="inline-flex items-center gap-1.5">
+                          <input
+                            type="radio"
+                            name={`img-choice-${quotation.id}`}
+                            checked={imageChoice === "upload"}
+                            onChange={() => setImageChoice("upload")}
+                          />
+                          Upload replacement photo
+                        </label>
+                        <label className="inline-flex items-center gap-1.5">
+                          <input
+                            type="radio"
+                            name={`img-choice-${quotation.id}`}
+                            checked={imageChoice === "none"}
+                            onChange={() => {
+                              setImageChoice("none");
+                              setReplacementFile(null);
+                            }}
+                          />
+                          No image for now
+                        </label>
+                      </div>
+
+                      {imageChoice === "upload" && (
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => setReplacementFile(e.target.files?.[0] ?? null)}
+                          className="block text-xs text-neutral-700"
+                        />
+                      )}
+                    </fieldset>
+
+                    <div className="flex items-center gap-2 md:col-span-3">
+                      <input
+                        id={`link-quote-${quotation.id}`}
+                        type="checkbox"
+                        checked={linkQuotation}
+                        onChange={(e) => setLinkQuotation(e.target.checked)}
+                        className="h-4 w-4 rounded border-neutral-300"
+                      />
+                      <label
+                        htmlFor={`link-quote-${quotation.id}`}
+                        className="text-xs text-neutral-700"
+                      >
+                        Link this quotation to the new product
+                      </label>
+                    </div>
+
+                    {productFormError && (
+                      <p role="alert" className="text-sm text-rose-700 md:col-span-3">
+                        {productFormError}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 md:col-span-3">
+                      <button
+                        type="submit"
+                        disabled={creatingProduct}
+                        className="rounded-lg bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+                      >
+                        {creatingProduct ? "Creating…" : "Create Product"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={closeProductCreator}
+                        className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {isEditing && draft && (
                   <form

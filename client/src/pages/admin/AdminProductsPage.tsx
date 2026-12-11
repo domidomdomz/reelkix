@@ -1,12 +1,15 @@
 import {
-  CONDITION_TYPES,
   DEFAULT_CURRENCY,
-  PRODUCT_CATEGORIES,
   type CreateProductInput,
   type Product,
 } from "@reelkix/shared";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { AdminLayout } from "../../components/AdminLayout";
+import {
+  AdminProductFormFields,
+  EMPTY_PRODUCT_FORM,
+  type ProductFormState,
+} from "../../components/AdminProductFormFields";
 import {
   archiveAdminProduct,
   createAdminProduct,
@@ -15,36 +18,6 @@ import {
   uploadAdminProductImage,
 } from "../../lib/admin-api";
 import { formatPrice } from "../../lib/format";
-
-interface ProductFormState {
-  name: string;
-  brand: string;
-  slug: string;
-  sku: string;
-  category: Product["category"];
-  conditionType: Product["conditionType"];
-  factoryName: string;
-  colorway: string;
-  sizeRange: string;
-  pricePhp: string;
-  aliases: string;
-  isAvailable: boolean;
-}
-
-const EMPTY_FORM: ProductFormState = {
-  name: "",
-  brand: "",
-  slug: "",
-  sku: "",
-  category: "shoes",
-  conditionType: "replica",
-  factoryName: "",
-  colorway: "",
-  sizeRange: "",
-  pricePhp: "",
-  aliases: "",
-  isAvailable: true,
-};
 
 function productToForm(product: Product): ProductFormState {
   return {
@@ -82,7 +55,7 @@ export function AdminProductsPage() {
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
+  const [form, setForm] = useState<ProductFormState>(EMPTY_PRODUCT_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -129,7 +102,7 @@ export function AdminProductsPage() {
 
   function openCreateForm() {
     setEditingProduct(null);
-    setForm(EMPTY_FORM);
+    setForm(EMPTY_PRODUCT_FORM);
     setFormError(null);
     setEditorOpen(true);
   }
@@ -308,189 +281,7 @@ export function AdminProductsPage() {
           </div>
 
           <form onSubmit={handleSaveProduct} className="mt-4 grid gap-4 md:grid-cols-3">
-            <div>
-              <label htmlFor="prod-name" className="block text-xs font-medium text-neutral-700">
-                Name *
-              </label>
-              <input
-                id="prod-name"
-                type="text"
-                required
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="Air Jordan 1 High Chicago"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-brand" className="block text-xs font-medium text-neutral-700">
-                Brand *
-              </label>
-              <input
-                id="prod-brand"
-                type="text"
-                required
-                value={form.brand}
-                onChange={(e) => setForm({ ...form, brand: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="Nike"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-price" className="block text-xs font-medium text-neutral-700">
-                Price (PHP) *
-              </label>
-              <input
-                id="prod-price"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={form.pricePhp}
-                onChange={(e) => setForm({ ...form, pricePhp: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="6500"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-category" className="block text-xs font-medium text-neutral-700">
-                Category
-              </label>
-              <select
-                id="prod-category"
-                value={form.category}
-                onChange={(e) =>
-                  setForm({ ...form, category: e.target.value as Product["category"] })
-                }
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-              >
-                {PRODUCT_CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="prod-condition" className="block text-xs font-medium text-neutral-700">
-                Condition
-              </label>
-              <select
-                id="prod-condition"
-                value={form.conditionType}
-                onChange={(e) =>
-                  setForm({ ...form, conditionType: e.target.value as Product["conditionType"] })
-                }
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-              >
-                {CONDITION_TYPES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="prod-sku" className="block text-xs font-medium text-neutral-700">
-                SKU (optional)
-              </label>
-              <input
-                id="prod-sku"
-                type="text"
-                value={form.sku}
-                onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="DZ5485-612"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-slug" className="block text-xs font-medium text-neutral-700">
-                Slug (auto-generated if blank)
-              </label>
-              <input
-                id="prod-slug"
-                type="text"
-                value={form.slug}
-                onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="air-jordan-1-high-chicago"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-factory" className="block text-xs font-medium text-neutral-700">
-                Factory / Batch
-              </label>
-              <input
-                id="prod-factory"
-                type="text"
-                value={form.factoryName}
-                onChange={(e) => setForm({ ...form, factoryName: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="LJR"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-colorway" className="block text-xs font-medium text-neutral-700">
-                Colorway
-              </label>
-              <input
-                id="prod-colorway"
-                type="text"
-                value={form.colorway}
-                onChange={(e) => setForm({ ...form, colorway: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="Varsity Red/White-Black"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="prod-size-range" className="block text-xs font-medium text-neutral-700">
-                Size Range
-              </label>
-              <input
-                id="prod-size-range"
-                type="text"
-                value={form.sizeRange}
-                onChange={(e) => setForm({ ...form, sizeRange: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="EU 36-46"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label htmlFor="prod-aliases" className="block text-xs font-medium text-neutral-700">
-                Aliases (comma-separated, helps AI Vision match)
-              </label>
-              <input
-                id="prod-aliases"
-                type="text"
-                value={form.aliases}
-                onChange={(e) => setForm({ ...form, aliases: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
-                placeholder="AJ1 Chicago, Lost and Found"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 md:col-span-3">
-              <input
-                id="prod-available"
-                type="checkbox"
-                checked={form.isAvailable}
-                onChange={(e) => setForm({ ...form, isAvailable: e.target.checked })}
-                className="h-4 w-4 rounded border-neutral-300"
-              />
-              <label htmlFor="prod-available" className="text-sm text-neutral-800">
-                Available in public catalogue
-              </label>
-            </div>
+            <AdminProductFormFields idPrefix="prod" form={form} onChange={setForm} />
 
             {formError && (
               <p role="alert" className="text-sm text-rose-700 md:col-span-3">

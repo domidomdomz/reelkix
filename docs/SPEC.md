@@ -20,7 +20,7 @@
 | Role | Access |
 | :--- | :--- |
 | **Customer (Anonymous)** | Browse/filter public catalogue, scan/upload photo, view own quotation via unique URL/ID/QR. |
-| **Admin** | Login to back-office; CRUD products; view pending quotations; set manual price/factory/availability on quotations; update quotation status. |
+| **Admin** | Login to back-office; CRUD products; view pending quotations; set manual price/factory/availability on quotations; update quotation status; create a catalogue product from a quotation (pre-filled from AI Vision, with optional reuse or replace of the customer photo). |
 | **Super Admin** | Everything Admin can do + create/deactivate Admin accounts and manage shop settings (e.g., social links, quote expiry duration). |
 
 ---
@@ -68,6 +68,16 @@
 3. Sees the customer's uploaded photo and AI identification.
 4. Enters `model_name`, `factory_name`, `price`, and `admin_notes` (or marks `UNAVAILABLE`), changing status to `QUOTED`.
 5. Customer refreshing `/q/:code` immediately sees the updated quotation.
+
+### Flow D: Create Product from Quotation
+1. Admin opens a quotation in the back-office Quotations page (typically a `PENDING_QUOTE` or unmatched scan that should join the catalogue).
+2. Chooses **Add to catalogue** (or equivalent).
+3. Product create form is pre-filled from the quotation's AI Vision result (`category`, `brand`, `model_name` → product name, `colorway`, and useful `aliases` from `top_candidates` / model text where available). Quoted snapshot fields (`quoted_model_name`, `quoted_factory_name`, `quoted_price_cents`) pre-fill when present.
+4. For the product image, the admin may:
+   - **Reuse** the customer's uploaded photo (`customer_image_url`) as a product `image_urls` entry, or
+   - **Overwrite** by uploading a different photo (stored via object storage like other product images).
+5. Admin completes any remaining required fields (e.g. `condition_type`, `factory_name`, `price`, `size_range`) and saves.
+6. The new product appears in the public catalogue; the source quotation may optionally be linked via `matched_product_id` when that does not conflict with existing quote semantics.
 
 ---
 

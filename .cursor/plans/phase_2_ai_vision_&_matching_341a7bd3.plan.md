@@ -31,6 +31,8 @@ todos:
 
 **Goal:** Customers capture a photo with their front/back camera or pick from their gallery; the server identifies the item via a `VisionProvider` (Google Gemini free tier) and matches it against `products`.
 
+**Downstream (Phase 4 Task 4.7):** `visionResultSchema` fields (`category`, `brand`, `modelName`, `colorway`, `topCandidates`) and the stored customer image URL are later reused to pre-fill “create product from quotation” in the back-office. Keep those contracts stable.
+
 **Architecture:** `vision` module owns `VisionProvider`, `ProductMatcher`, and `POST /api/vision/scan`. It depends on `storage` and `catalogue` only through their service interfaces.
 
 **Tech Stack Additions:** `@fastify/multipart`, `@fastify/rate-limit`, `file-type`, `@google/genai`, `@aws-sdk/client-s3`.

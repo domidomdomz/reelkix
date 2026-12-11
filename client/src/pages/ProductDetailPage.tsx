@@ -30,7 +30,15 @@ export function ProductDetailPage() {
       <Link to="/" className="text-sm underline">
         Back to catalogue
       </Link>
-      <div className="aspect-square rounded-xl bg-neutral-100" aria-hidden="true" />
+      <div className="aspect-square overflow-hidden rounded-xl bg-neutral-100">
+        {product.imageUrls[0] ? (
+          <img
+            src={product.imageUrls[0]}
+            alt={product.name}
+            className="h-full w-full object-cover"
+          />
+        ) : null}
+      </div>
       <p className="text-xs uppercase tracking-wide text-neutral-500">{product.brand}</p>
       <h1 className="text-2xl font-bold">{product.name}</h1>
       <dl className="grid grid-cols-2 gap-2 text-sm">

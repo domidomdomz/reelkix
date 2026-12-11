@@ -1,6 +1,6 @@
 ---
 name: Phase 4 Back-Office & RBAC
-overview: Implement argon2 + HTTP-only JWT cookie auth, RBAC middleware (admin vs super_admin), env-based super_admin seed, admin APIs for product CRUD, manual quoting, and user management, plus the back-office UI.
+overview: Implement argon2 + HTTP-only JWT cookie auth, RBAC middleware (admin vs super_admin), env-based super_admin seed, admin APIs for product CRUD, manual quoting, create-product-from-quotation (AI Vision pre-fill + image reuse/overwrite), and user management, plus the back-office UI.
 todos:
   - id: phase4-auth
     content: "Task 4.1: Implement argon2 password hashing and HTTP-only JWT cookie auth routes with tests"
@@ -20,16 +20,19 @@ todos:
   - id: phase4-users-and-ui
     content: "Task 4.6: Implement Super Admin user management API and full Back-Office UI"
     status: pending
+  - id: phase4-product-from-quotation
+    content: "Task 4.7: From Quotations page, create a catalogue product pre-filled from AI Vision / quote snapshot; reuse customer image or upload a replacement"
+    status: pending
 ---
 
 # Phase 4: Back-Office (Admin & Super Admin)
 
 > **For agentic workers:** Follow `superpowers:subagent-driven-development` or `superpowers:executing-plans`. Expand each task into bite-sized TDD steps before coding, referencing [docs/PLAN.md](docs/PLAN.md).
 
-**Goal:** Provide a secure, role-restricted back-office where `admin` manages products and fulfills pending quotes, and `super_admin` also manages admin accounts.
+**Goal:** Provide a secure, role-restricted back-office where `admin` manages products and fulfills pending quotes (including creating catalogue products from quotation / AI Vision data), and `super_admin` also manages admin accounts.
 
 **Role Boundaries:**
-- `admin`: login/logout, product CRUD, quotation queue, manual quote (`quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes`, status `QUOTED` or `UNAVAILABLE`).
+- `admin`: login/logout, product CRUD, quotation queue, manual quote (`quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes`, status `QUOTED` or `UNAVAILABLE`), and create a product from a quotation (pre-fill from AI Vision / quote snapshot; reuse customer photo or upload a replacement).
 - `super_admin`: everything `admin` can do + list, create, and activate/deactivate admin accounts (cannot deactivate self).
 
 **Tech Stack Additions:** `@fastify/jwt`, `@fastify/cookie`, `@node-rs/argon2`.
@@ -65,3 +68,10 @@ todos:
 - **Files:** [server/src/modules/admin/admin-users.routes.ts](server/src/modules/admin/admin-users.routes.ts), [client/src/auth/AuthProvider.tsx](client/src/auth/AuthProvider.tsx), [client/src/auth/RequireRole.tsx](client/src/auth/RequireRole.tsx), [client/src/pages/admin/AdminLoginPage.tsx](client/src/pages/admin/AdminLoginPage.tsx), [client/src/pages/admin/AdminProductsPage.tsx](client/src/pages/admin/AdminProductsPage.tsx), [client/src/pages/admin/AdminQuotationsPage.tsx](client/src/pages/admin/AdminQuotationsPage.tsx), [client/src/pages/admin/AdminUsersPage.tsx](client/src/pages/admin/AdminUsersPage.tsx)
 - **Produces:** `GET/POST/PATCH /api/admin/users` (`409` on self-deactivation) and full Back-Office UI.
 - **Verify:** Full admin + super_admin flows pass end-to-end; `npm run typecheck && npm run lint && npm test` pass.
+
+### Task 4.7: Create Product from Quotation
+- **Files:** [server/src/modules/admin/admin-quotations.routes.ts](server/src/modules/admin/admin-quotations.routes.ts), [server/src/modules/admin/admin-products.service.ts](server/src/modules/admin/admin-products.service.ts), [client/src/pages/admin/AdminQuotationsPage.tsx](client/src/pages/admin/AdminQuotationsPage.tsx), related admin product form reuse, and tests under `admin-quotations.test.ts` / `admin-products.test.ts`.
+- **Produces:** From the Quotations page, an **Add to catalogue** action that opens product create pre-filled from `aiResult` (`category`, `brand`, `modelName` → name, `colorway`, aliases from `topCandidates` / model text) and quote snapshot fields when present. Image choice: reuse `customerImageUrl` into `imageUrls`, or upload a replacement via `StorageAdapter`. Optionally set `matchedProductId` on the source quotation after create.
+- **Depends on:** Tasks 4.4–4.6.
+- **TDD:** Pre-fill maps AI Vision fields; reuse stores customer image URL on the product; overwrite uploads a new storage URL; missing usable AI/snapshot data returns clear validation.
+- **Verify:** New product appears in the public catalogue; Phase 4 done criteria include this flow.
