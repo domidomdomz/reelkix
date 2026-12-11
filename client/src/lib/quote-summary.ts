@@ -43,6 +43,10 @@ export function buildQuoteSummary(quote: QuotationPublic, origin?: string): stri
     }
   }
 
+  if (quote.preferredSize) {
+    lines.push(`Preferred Size: ${quote.preferredSize}`);
+  }
+
   lines.push(`Link: ${link}`);
   return lines.join("\n");
 }

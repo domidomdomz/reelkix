@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { PreferredSizeField } from "../components/PreferredSizeField";
 import { useProduct } from "../hooks/useProducts";
 import { createQuotationFromProduct } from "../lib/api";
 import { formatPrice } from "../lib/format";
@@ -10,6 +11,7 @@ export function ProductDetailPage() {
   const state = useProduct(id);
   const [requesting, setRequesting] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [preferredSize, setPreferredSize] = useState("");
 
   if (state.status === "loading") return <p className="p-4" role="status">Loading…</p>;
   if (state.status === "error") return <p className="p-4" role="alert">{state.message}</p>;
@@ -56,6 +58,13 @@ export function ProductDetailPage() {
         <dd className="capitalize">{product.category.replace("_", " ")}</dd>
       </dl>
       <p className="text-2xl font-bold">{formatPrice(product.priceCents, product.currency)}</p>
+      <PreferredSizeField
+        id="product-preferred-size"
+        value={preferredSize}
+        onChange={setPreferredSize}
+        disabled={requesting}
+        hint={product.sizeRange ? `Available sizes: ${product.sizeRange}` : null}
+      />
       {quoteError && (
         <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
           {quoteError}
@@ -67,7 +76,7 @@ export function ProductDetailPage() {
         onClick={() => {
           setRequesting(true);
           setQuoteError(null);
-          void createQuotationFromProduct(product.id)
+          void createQuotationFromProduct(product.id, preferredSize.trim() || null)
             .then((quote) => {
               void navigate(`/q/${encodeURIComponent(quote.code)}`);
             })

@@ -88,6 +88,7 @@ describe("POST /api/vision/scan", () => {
         quotedModelName: input.matchedProductId ? SAMPLE_PRODUCT.name : null,
         quotedFactoryName: input.matchedProductId ? SAMPLE_PRODUCT.factoryName : null,
         quotedPriceCents: input.matchedProductId ? SAMPLE_PRODUCT.priceCents : null,
+        preferredSize: null,
         expiresAt: input.matchedProductId ? "2026-12-13T00:00:00.000Z" : null,
         createdAt: "2026-12-11T00:00:00.000Z",
       }));

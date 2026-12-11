@@ -74,12 +74,13 @@ export async function scanImage(image: Blob, signal?: AbortSignal): Promise<Scan
 
 export async function createQuotationFromProduct(
   productId: string,
+  preferredSize: string | null = null,
   signal?: AbortSignal,
 ): Promise<QuotationPublic> {
   const response = await fetch(`${baseUrl}/api/quotations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ productId }),
+    body: JSON.stringify({ productId, preferredSize }),
     signal,
   });
 
@@ -113,10 +114,17 @@ export async function fetchQuotation(
   return body === null ? null : quotationPublicSchema.parse(body);
 }
 
-export async function requestManualQuotation(code: string): Promise<QuotationPublic> {
+export async function requestManualQuotation(
+  code: string,
+  preferredSize: string | null = null,
+): Promise<QuotationPublic> {
   const response = await fetch(
     `${baseUrl}/api/quotations/${encodeURIComponent(code)}/request`,
-    { method: "POST" },
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preferredSize }),
+    },
   );
 
   if (!response.ok) {

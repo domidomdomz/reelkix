@@ -23,6 +23,9 @@ todos:
   - id: phase4-product-from-quotation
     content: "Task 4.7: From Quotations page, create a catalogue product pre-filled from AI Vision / quote snapshot; reuse customer image or upload a replacement"
     status: pending
+  - id: phase4-admin-preferred-size
+    content: "Enhancement: admins see the customer's optional preferred size on the Quotations queue (Not specified when empty); read-only, does not change pricing"
+    status: completed
 ---
 
 # Phase 4: Back-Office (Admin & Super Admin)
@@ -75,3 +78,10 @@ todos:
 - **Depends on:** Tasks 4.4–4.6.
 - **TDD:** Pre-fill maps AI Vision fields; reuse stores customer image URL on the product; overwrite uploads a new storage URL; missing usable AI/snapshot data returns clear validation.
 - **Verify:** New product appears in the public catalogue; Phase 4 done criteria include this flow.
+
+### Enhancement: Preferred Size in the Quotations Queue
+
+- **Role boundary:** `admin` and `super_admin` can read the customer's optional `preferredSize` (read-only). Admins still price the quote through the existing manual quote form.
+- **Server:** `quotationAdminSchema` inherits `preferredSize` from `quotationPublicSchema`, so `GET /api/admin/quotations` returns it. Files: [server/src/modules/quotations/quotations.service.ts](server/src/modules/quotations/quotations.service.ts) (`toAdminQuotation`), [server/src/modules/admin/admin-quotations.test.ts](server/src/modules/admin/admin-quotations.test.ts).
+- **UI:** [client/src/pages/admin/AdminQuotationsPage.tsx](client/src/pages/admin/AdminQuotationsPage.tsx) shows `Preferred size: <value>` or `Not specified` on every queue row.
+- **Verify:** Admin queue test covers a size and no size; `npm run typecheck && npm run lint && npm test` pass.

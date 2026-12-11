@@ -30,7 +30,7 @@
 ### Flow A: Public Catalogue
 1. Customer visits `/catalogue` (or `/`).
 2. Can search by keyword and filter by `category` (Shoes, Apparel, Sunglasses, etc.), `condition_type` (Replica, Authentic), `brand`, and `price` range.
-3. Clicking a product shows full details: photos, model name, colorway, factory/batch name, available size range (factory-produced range, e.g. `US7 - US13`, `EU36 - EU45`, `S - XXL`; not inventory stock), price, category, and a **"Request Quote"** button that pre-fills a quotation.
+3. Clicking a product shows full details: photos, model name, colorway, factory/batch name, available size range (factory-produced range, e.g. `US7 - US13`, `EU36 - EU45`, `S - XXL`; not inventory stock), price, category, an optional **Preferred size** input, and a **"Request Quote"** button that pre-fills a quotation.
 
 ### Flow B: Visual Scan & Quotation
 1. Customer visits `/scan` on mobile or desktop.
@@ -56,16 +56,19 @@
    - Creates a `quotation` with status `QUOTED`, snapshotting `model_name`, `factory_name`, and `price`.
 8. **Branch 2 — No Match Found:**
    - Creates a `quotation` with status `PENDING_QUOTE`, storing the AI identification result and customer photo URL so an Admin can manually price it.
-9. Customer is redirected to `/q/:code` (e.g., `/q/RKX-8492A`) displaying:
+9. The scan result shows the AI identification and a **Get Quotation** button. Before pressing it, the customer may enter an optional **Preferred size** (see below). Pressing it saves the size, moves an unmatched `SCANNED` quotation to `PENDING_QUOTE`, and redirects the customer to `/q/:code` (e.g., `/q/RKX-8492A`), which displays:
    - Uploaded photo + AI identification & confidence level (`High` / `Medium` / `Low`)
    - Matched quote (Model, Factory, Price) OR *"Pending manual quote from reelkix"*
+   - Preferred size, when one was given
    - Unique Quotation ID + scannable QR code (encoding the `/q/:code` URL)
    - One-tap **"Copy Quote Summary"** and **"Send to reelkix Social Media"** buttons.
+
+**Preferred size (Flows A and B):** Some products have a different price per size, so the customer's size preference is captured before the quote is requested. It is optional and free text (e.g., `US 10`, `EU 44`, `L`), trimmed, and limited to 50 characters. A blank value is stored as `null`. It is stored on the quotation and shown to the customer on `/q/:code` and in **Copy Quote Summary** as `Preferred Size: …`. It never changes the quoted price, and admins see it in the back-office.
 
 ### Flow C: Back-Office Manual Quoting
 1. Admin logs in at `/admin/login`.
 2. Views the **Pending Quotations** queue (or scans/opens a customer's QR code).
-3. Sees the customer's uploaded photo and AI identification.
+3. Sees the customer's uploaded photo, AI identification, and the customer's preferred size (or `Not specified`).
 4. Enters `model_name`, `factory_name`, `price`, and `admin_notes` (or marks `UNAVAILABLE`), changing status to `QUOTED`.
 5. Customer refreshing `/q/:code` immediately sees the updated quotation.
 
@@ -119,6 +122,7 @@
 - `quoted_model_name` (text, nullable) — snapshot
 - `quoted_factory_name` (text, nullable) — snapshot
 - `quoted_price_cents` (integer, nullable) — snapshot
+- `preferred_size` (text, nullable) — customer's optional size preference (max 50 chars, trimmed; blank stored as `null`); set at quote creation or on the scan **Get Quotation** step; not a price snapshot
 - `admin_notes` (text, nullable)
 - `quoted_by_user_id` (uuid, FK -> `users.id`, nullable)
 - `expires_at` (timestamp, nullable)

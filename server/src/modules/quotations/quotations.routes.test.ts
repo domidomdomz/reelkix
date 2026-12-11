@@ -29,6 +29,7 @@ const SAMPLE_QUOTATION: QuotationPublic = {
   quotedModelName: "Vantor Hoop Pro",
   quotedFactoryName: "Alpha Factory",
   quotedPriceCents: 12500,
+  preferredSize: null,
   expiresAt: "2026-12-13T00:00:00.000Z",
   createdAt: "2026-12-11T00:00:00.000Z",
 };
@@ -70,6 +71,7 @@ describe("Quotation routes & scan integration", () => {
       createFromProduct: ReturnType<typeof vi.fn<QuotationsService["createFromProduct"]>>;
       createFromScan: ReturnType<typeof vi.fn<QuotationsService["createFromScan"]>>;
       getByCode: ReturnType<typeof vi.fn<QuotationsService["getByCode"]>>;
+      requestManualQuote: ReturnType<typeof vi.fn<QuotationsService["requestManualQuote"]>>;
     };
   } {
     const createFromProduct = vi
@@ -89,6 +91,7 @@ describe("Quotation routes & scan integration", () => {
         quotedModelName: input.matchedProductId ? "Vantor Hoop Pro" : null,
         quotedFactoryName: input.matchedProductId ? "Alpha Factory" : null,
         quotedPriceCents: input.matchedProductId ? 12500 : null,
+        preferredSize: null,
         expiresAt: input.matchedProductId ? "2026-12-13T00:00:00.000Z" : null,
         createdAt: "2026-12-11T00:00:00.000Z",
       }));
@@ -99,11 +102,23 @@ describe("Quotation routes & scan integration", () => {
         code === SAMPLE_QUOTATION.code ? SAMPLE_QUOTATION : null,
       );
 
+    const requestManualQuote = vi
+      .fn<QuotationsService["requestManualQuote"]>()
+      .mockImplementation(async (code, input) =>
+        code === SAMPLE_QUOTATION.code
+          ? {
+              ...SAMPLE_QUOTATION,
+              status: "PENDING_QUOTE",
+              preferredSize: input?.preferredSize ?? null,
+            }
+          : null,
+      );
+
     const quotations: QuotationsService = {
       createFromProduct,
       createFromScan,
       getByCode,
-      requestManualQuote: vi.fn<QuotationsService["requestManualQuote"]>(),
+      requestManualQuote,
       getForAdminById: vi.fn<QuotationsService["getForAdminById"]>(),
       listForAdmin: vi.fn<QuotationsService["listForAdmin"]>(),
       updateManualQuote: vi.fn<QuotationsService["updateManualQuote"]>(),
@@ -132,7 +147,7 @@ describe("Quotation routes & scan integration", () => {
 
     return {
       app,
-      quotations: { createFromProduct, createFromScan, getByCode },
+      quotations: { createFromProduct, createFromScan, getByCode, requestManualQuote },
     };
   }
 
@@ -149,7 +164,91 @@ describe("Quotation routes & scan integration", () => {
     const body = quotationPublicSchema.parse(response.json());
     expect(body.status).toBe("QUOTED");
     expect(body.code).toBe("RKX-AB23C");
-    expect(quotations.createFromProduct).toHaveBeenCalledWith(KNOWN_PRODUCT_ID);
+    expect(quotations.createFromProduct).toHaveBeenCalledWith(KNOWN_PRODUCT_ID, null);
+  });
+
+  it("POST /api/quotations passes an optional trimmed preferredSize to the service", async () => {
+    const { app, quotations } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/quotations",
+      payload: { productId: KNOWN_PRODUCT_ID, preferredSize: "  US 10 " },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(quotations.createFromProduct).toHaveBeenCalledWith(KNOWN_PRODUCT_ID, "US 10");
+  });
+
+  it("POST /api/quotations treats a blank preferredSize as no preference", async () => {
+    const { app, quotations } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/quotations",
+      payload: { productId: KNOWN_PRODUCT_ID, preferredSize: "   " },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(quotations.createFromProduct).toHaveBeenCalledWith(KNOWN_PRODUCT_ID, null);
+  });
+
+  it("POST /api/quotations returns 400 when preferredSize exceeds 50 characters", async () => {
+    const { app, quotations } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/quotations",
+      payload: { productId: KNOWN_PRODUCT_ID, preferredSize: "x".repeat(51) },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ error: "VALIDATION_ERROR" });
+    expect(quotations.createFromProduct).not.toHaveBeenCalled();
+  });
+
+  it("POST /api/quotations/:code/request works with no body and passes null preferredSize", async () => {
+    const { app, quotations } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: `/api/quotations/${SAMPLE_QUOTATION.code}/request`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(quotations.requestManualQuote).toHaveBeenCalledWith(SAMPLE_QUOTATION.code, {
+      preferredSize: null,
+    });
+  });
+
+  it("POST /api/quotations/:code/request saves the customer's preferredSize", async () => {
+    const { app, quotations } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: `/api/quotations/${SAMPLE_QUOTATION.code}/request`,
+      payload: { preferredSize: "EU 44" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = quotationPublicSchema.parse(response.json());
+    expect(body.preferredSize).toBe("EU 44");
+    expect(quotations.requestManualQuote).toHaveBeenCalledWith(SAMPLE_QUOTATION.code, {
+      preferredSize: "EU 44",
+    });
+  });
+
+  it("POST /api/quotations/:code/request returns 404 for an unknown code", async () => {
+    const { app } = createTestApp();
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/quotations/RKX-NOPE9/request",
+      payload: { preferredSize: "L" },
+    });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: "NOT_FOUND" });
   });
 
   it("POST /api/quotations returns 404 for an unknown product", async () => {

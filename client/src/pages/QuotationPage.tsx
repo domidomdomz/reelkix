@@ -111,6 +111,13 @@ export function QuotationPage() {
             </>
           )}
 
+          {quote.preferredSize && (
+            <>
+              <dt className="text-neutral-500">Preferred size</dt>
+              <dd className="font-medium text-neutral-900">{quote.preferredSize}</dd>
+            </>
+          )}
+
           <dt className="text-neutral-500">Price</dt>
           <dd className="font-semibold text-neutral-900">
             {quote.quotedPriceCents !== null

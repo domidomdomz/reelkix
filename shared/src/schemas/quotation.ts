@@ -8,6 +8,22 @@ export type QuotationStatus = z.infer<typeof quotationStatusSchema>;
 export const quotationSourceSchema = z.enum(QUOTATION_SOURCES);
 export type QuotationSource = z.infer<typeof quotationSourceSchema>;
 
+export const PREFERRED_SIZE_MAX_LENGTH = 50;
+
+/**
+ * Optional customer size preference (e.g. "US 10", "EU 44", "L").
+ * Input is trimmed; an empty string becomes `null`, so "no preference" is stored
+ * the same way whether the field was omitted or left blank.
+ */
+export const preferredSizeInputSchema = z
+  .string()
+  .trim()
+  .max(PREFERRED_SIZE_MAX_LENGTH)
+  .transform((value) => (value.length === 0 ? null : value))
+  .nullable()
+  .optional();
+export type PreferredSizeInput = z.infer<typeof preferredSizeInputSchema>;
+
 export const quotationPublicSchema = z.object({
   code: z.string().min(1),
   status: quotationStatusSchema,
@@ -17,6 +33,7 @@ export const quotationPublicSchema = z.object({
   quotedModelName: z.string().nullable(),
   quotedFactoryName: z.string().nullable(),
   quotedPriceCents: z.number().int().nonnegative().nullable(),
+  preferredSize: z.string().nullable(),
   expiresAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
 });
@@ -33,8 +50,19 @@ export type QuotationAdmin = z.infer<typeof quotationAdminSchema>;
 
 export const createQuotationFromProductSchema = z.object({
   productId: z.string().uuid(),
+  preferredSize: preferredSizeInputSchema,
 });
 export type CreateQuotationFromProductInput = z.infer<typeof createQuotationFromProductSchema>;
+
+/**
+ * Body for `POST /api/quotations/:code/request`. Every field is optional so the
+ * endpoint still works with no body; `preferredSize: null` (or omitted) keeps any
+ * size the customer already saved.
+ */
+export const requestQuotationBodySchema = z.object({
+  preferredSize: preferredSizeInputSchema,
+});
+export type RequestQuotationBody = z.infer<typeof requestQuotationBodySchema>;
 
 export const adminQuotationListQuerySchema = z.object({
   status: quotationStatusSchema.optional(),

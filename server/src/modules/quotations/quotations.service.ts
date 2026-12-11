@@ -30,11 +30,20 @@ export interface CreateFromScanInput {
   matchedProductId: string | null;
 }
 
+export interface RequestManualQuoteInput {
+  /** Saved when provided and different from the stored value. `null` leaves any saved size unchanged. */
+  preferredSize?: string | null;
+}
+
 export interface QuotationsService {
-  createFromProduct(productId: string): Promise<QuotationPublic | null>;
+  /** `preferredSize` is optional; `null` or omitted means the customer gave no size preference. */
+  createFromProduct(productId: string, preferredSize?: string | null): Promise<QuotationPublic | null>;
   createFromScan(input: CreateFromScanInput): Promise<QuotationPublic>;
   getByCode(code: string): Promise<QuotationPublic | null>;
-  requestManualQuote(code: string): Promise<QuotationPublic | null>;
+  requestManualQuote(
+    code: string,
+    input?: RequestManualQuoteInput,
+  ): Promise<QuotationPublic | null>;
   getForAdminById(id: string): Promise<QuotationAdmin | null>;
   listForAdmin(filters: AdminQuotationListQuery): Promise<AdminQuotationListResponse>;
   updateManualQuote(
@@ -97,6 +106,7 @@ function toPublicQuotation(row: QuotationRow, now: Date): QuotationPublic {
     quotedModelName: row.quotedModelName,
     quotedFactoryName: row.quotedFactoryName,
     quotedPriceCents: row.quotedPriceCents,
+    preferredSize: row.preferredSize,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   };
@@ -142,7 +152,7 @@ export function createQuotationsService(
   }
 
   return {
-    async createFromProduct(productId) {
+    async createFromProduct(productId, preferredSize) {
       const product = await catalogue.getProduct(productId);
       if (!product) return null;
 
@@ -154,6 +164,7 @@ export function createQuotationsService(
         quotedModelName: product.name,
         quotedFactoryName: product.factoryName,
         quotedPriceCents: product.priceCents,
+        preferredSize: preferredSize ?? null,
         expiresAt: new Date(currentTime.getTime() + QUOTE_TTL_MS),
       });
 
@@ -199,17 +210,23 @@ export function createQuotationsService(
       return toPublicQuotation(row, now());
     },
 
-    async requestManualQuote(code) {
+    async requestManualQuote(code, input = {}) {
       const existing = await findQuotationByCode(db, code);
       if (!existing) return null;
 
       const currentTime = now();
-      if (existing.status !== "SCANNED") {
+      const preferredSize = input.preferredSize ?? null;
+      const needsStatusChange = existing.status === "SCANNED";
+      const needsPreferenceChange =
+        preferredSize !== null && preferredSize !== existing.preferredSize;
+
+      if (!needsStatusChange && !needsPreferenceChange) {
         return toPublicQuotation(existing, currentTime);
       }
 
       const updated = await updateQuotationById(db, existing.id, {
-        status: "PENDING_QUOTE",
+        ...(needsStatusChange ? { status: "PENDING_QUOTE" as const } : {}),
+        ...(needsPreferenceChange ? { preferredSize } : {}),
         updatedAt: currentTime,
       });
       if (!updated) return null;

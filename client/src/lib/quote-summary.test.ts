@@ -11,6 +11,7 @@ const baseQuote: QuotationPublic = {
   quotedModelName: "Air Jordan 1 High Chicago",
   quotedFactoryName: "LJR",
   quotedPriceCents: 650000,
+  preferredSize: null,
   expiresAt: "2026-12-13T05:00:00.000Z",
   createdAt: "2026-12-11T05:00:00.000Z",
 };
@@ -69,5 +70,18 @@ describe("buildQuoteSummary", () => {
     expect(unavailableSummary).toContain("RKX-7K2M9");
     expect(unavailableSummary).toContain("Unavailable");
     expect(unavailableSummary).toContain("https://reelkix.app/q/RKX-7K2M9");
+  });
+
+  it("includes the preferred size when the customer provided one", () => {
+    const summary = buildQuoteSummary(
+      { ...baseQuote, preferredSize: "US 10" },
+      "https://reelkix.app",
+    );
+    expect(summary).toContain("Preferred Size: US 10");
+  });
+
+  it("omits the preferred size line when none was provided", () => {
+    const summary = buildQuoteSummary(baseQuote, "https://reelkix.app");
+    expect(summary).not.toContain("Preferred Size");
   });
 });

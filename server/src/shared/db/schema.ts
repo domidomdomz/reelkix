@@ -79,6 +79,7 @@ export const quotations = pgTable("quotations", {
   quotedModelName: text("quoted_model_name"),
   quotedFactoryName: text("quoted_factory_name"),
   quotedPriceCents: integer("quoted_price_cents"),
+  preferredSize: text("preferred_size"),
   adminNotes: text("admin_notes"),
   quotedByUserId: uuid("quoted_by_user_id").references(() => users.id),
   expiresAt: timestamp("expires_at", { withTimezone: true }),

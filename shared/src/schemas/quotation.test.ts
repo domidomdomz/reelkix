@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  PREFERRED_SIZE_MAX_LENGTH,
   createQuotationFromProductSchema,
   quotationAdminSchema,
   quotationPublicSchema,
+  requestQuotationBodySchema,
 } from "./quotation.js";
 
 describe("createQuotationFromProductSchema", () => {
@@ -19,6 +21,44 @@ describe("createQuotationFromProductSchema", () => {
     );
     expect(createQuotationFromProductSchema.safeParse({ productId: "" }).success).toBe(false);
   });
+
+  it("accepts an optional preferredSize and trims it", () => {
+    const result = createQuotationFromProductSchema.parse({
+      productId: "00000000-0000-4000-8000-000000000001",
+      preferredSize: "  US 10  ",
+    });
+    expect(result.preferredSize).toBe("US 10");
+  });
+
+  it("normalizes a blank preferredSize to null", () => {
+    const result = createQuotationFromProductSchema.parse({
+      productId: "00000000-0000-4000-8000-000000000001",
+      preferredSize: "   ",
+    });
+    expect(result.preferredSize).toBeNull();
+  });
+
+  it("rejects a preferredSize longer than the maximum length", () => {
+    const result = createQuotationFromProductSchema.safeParse({
+      productId: "00000000-0000-4000-8000-000000000001",
+      preferredSize: "x".repeat(PREFERRED_SIZE_MAX_LENGTH + 1),
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("requestQuotationBodySchema", () => {
+  it("accepts an empty body", () => {
+    expect(requestQuotationBodySchema.parse({})).toEqual({});
+  });
+
+  it("accepts null, blank, and valid preferredSize values", () => {
+    expect(requestQuotationBodySchema.parse({ preferredSize: null }).preferredSize).toBeNull();
+    expect(requestQuotationBodySchema.parse({ preferredSize: "" }).preferredSize).toBeNull();
+    expect(requestQuotationBodySchema.parse({ preferredSize: "EU 44" }).preferredSize).toBe(
+      "EU 44",
+    );
+  });
 });
 
 describe("quotationPublicSchema", () => {
@@ -31,12 +71,25 @@ describe("quotationPublicSchema", () => {
     quotedModelName: "Stride Court High",
     quotedFactoryName: "Factory A",
     quotedPriceCents: 350000,
+    preferredSize: "US 10",
     expiresAt: "2026-12-13T12:00:00.000Z",
     createdAt: "2026-12-11T12:00:00.000Z",
   };
 
   it("accepts a valid public quotation", () => {
     expect(quotationPublicSchema.safeParse(baseQuotation).success).toBe(true);
+  });
+
+  it("accepts a public quotation with no preferred size", () => {
+    expect(
+      quotationPublicSchema.safeParse({ ...baseQuotation, preferredSize: null }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a public quotation missing preferredSize", () => {
+    expect(
+      quotationPublicSchema.safeParse({ ...baseQuotation, preferredSize: undefined }).success,
+    ).toBe(false);
   });
 
   it("accepts a pending scan quotation with aiResult and null price", () => {
@@ -90,7 +143,7 @@ describe("quotationPublicSchema", () => {
 });
 
 describe("quotationAdminSchema", () => {
-  it("includes admin-only fields such as adminNotes", () => {
+  it("includes admin-only fields such as adminNotes and preferredSize", () => {
     const parsed = quotationAdminSchema.parse({
       id: "00000000-0000-4000-8000-000000000010",
       code: "RKX-23456",
@@ -102,6 +155,7 @@ describe("quotationAdminSchema", () => {
       quotedModelName: "Stride Court High",
       quotedFactoryName: "Factory A",
       quotedPriceCents: 350000,
+      preferredSize: "EU 44",
       adminNotes: "Verified stock with supplier",
       quotedByUserId: "00000000-0000-4000-8000-000000000099",
       expiresAt: "2026-12-13T12:00:00.000Z",
@@ -109,5 +163,6 @@ describe("quotationAdminSchema", () => {
       updatedAt: "2026-12-11T12:05:00.000Z",
     });
     expect(parsed.adminNotes).toBe("Verified stock with supplier");
+    expect(parsed.preferredSize).toBe("EU 44");
   });
 });

@@ -121,6 +121,45 @@ describe("admin quotation queue and manual quoting routes", () => {
     await ctx.close();
   });
 
+  it("includes the customer's preferredSize in the admin queue, or null when none was given", async () => {
+    const aiResult = {
+      brand: "Nike",
+      modelName: "Air Force 1 Low",
+      colorway: null,
+      category: "shoes" as const,
+      confidenceLevel: "high" as const,
+      reasoning: "Classic low-top silhouette",
+      topCandidates: ["Air Force 1 Low"],
+    };
+
+    const withSize = await quotationsService.createFromScan({
+      customerImageUrl: "http://localhost:3000/uploads/scans/preferred-size-yes.jpg",
+      aiResult,
+      matchedProductId: null,
+    });
+    createdQuotationCodes.push(withSize.code);
+    await quotationsService.requestManualQuote(withSize.code, { preferredSize: "US 9" });
+
+    const withoutSize = await quotationsService.createFromScan({
+      customerImageUrl: "http://localhost:3000/uploads/scans/preferred-size-no.jpg",
+      aiResult,
+      matchedProductId: null,
+    });
+    createdQuotationCodes.push(withoutSize.code);
+    await quotationsService.requestManualQuote(withoutSize.code);
+
+    const listRes = await app.inject({
+      method: "GET",
+      url: "/api/admin/quotations?status=PENDING_QUOTE&limit=100",
+      cookies: { [SESSION_COOKIE_NAME]: adminToken },
+    });
+    expect(listRes.statusCode).toBe(200);
+    const items = listRes.json<AdminQuotationListResponse>().items;
+
+    expect(items.find((item) => item.code === withSize.code)?.preferredSize).toBe("US 9");
+    expect(items.find((item) => item.code === withoutSize.code)?.preferredSize).toBeNull();
+  });
+
   it("rejects anonymous requests with 401", async () => {
     const listRes = await app.inject({
       method: "GET",

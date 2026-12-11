@@ -174,4 +174,57 @@ describe("quotations service", () => {
     await expect(collidingService.createFromProduct(product.id)).rejects.toThrow();
     expect(attempts).toBe(5);
   });
+
+  it("stores the customer's preferredSize on a catalogue quotation and leaves it null when omitted", async () => {
+    const product = await getSeedProduct("stride-court-high-white-replica");
+
+    const withSize = await service.createFromProduct(product.id, "US 10");
+    expect(withSize?.preferredSize).toBe("US 10");
+
+    const withoutSize = await service.createFromProduct(product.id);
+    expect(withoutSize?.preferredSize).toBeNull();
+
+    const fetched = await service.getByCode(withSize!.code);
+    expect(fetched?.preferredSize).toBe("US 10");
+  });
+
+  it("saves preferredSize on a SCANNED quotation while transitioning it to PENDING_QUOTE", async () => {
+    const created = await service.createFromScan({
+      customerImageUrl: "https://example.com/unknown.jpg",
+      aiResult: SAMPLE_AI_RESULT,
+      matchedProductId: null,
+    });
+    expect(created.preferredSize).toBeNull();
+
+    const requested = await service.requestManualQuote(created.code, { preferredSize: "EU 44" });
+    expect(requested?.status).toBe("PENDING_QUOTE");
+    expect(requested?.preferredSize).toBe("EU 44");
+  });
+
+  it("saves preferredSize on a QUOTED scan match without changing its status", async () => {
+    const product = await getSeedProduct("stride-court-high-white-replica");
+    const created = await service.createFromScan({
+      customerImageUrl: "https://example.com/scan.jpg",
+      aiResult: SAMPLE_AI_RESULT,
+      matchedProductId: product.id,
+    });
+
+    const requested = await service.requestManualQuote(created.code, { preferredSize: "L" });
+    expect(requested?.status).toBe("QUOTED");
+    expect(requested?.preferredSize).toBe("L");
+  });
+
+  it("keeps a previously saved preferredSize when a later request sends none", async () => {
+    const product = await getSeedProduct("stride-court-high-white-replica");
+    const created = await service.createFromProduct(product.id, "US 10");
+    if (!created) throw new Error("Expected quotation to be created");
+
+    const requestedWithoutSize = await service.requestManualQuote(created.code, {
+      preferredSize: null,
+    });
+    expect(requestedWithoutSize?.preferredSize).toBe("US 10");
+
+    const requestedWithoutInput = await service.requestManualQuote(created.code);
+    expect(requestedWithoutInput?.preferredSize).toBe("US 10");
+  });
 });

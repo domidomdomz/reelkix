@@ -27,6 +27,7 @@ Phases 2 to 5 depend on code that Phase 1 creates, so their exact file contents 
 - Every external input (HTTP body, params, query, env vars, AI JSON response) is validated with Zod at the boundary.
 - Money is stored as integer `price_cents` in PHP centavos. Currency is `PHP`. Never use floats for money.
 - Quotations snapshot `quoted_model_name`, `quoted_factory_name`, and `quoted_price_cents` at creation. Later catalogue edits never change them.
+- `preferred_size` is the customer's optional size preference (text, max 50 characters, blank stored as `null`). It is customer input, not a snapshot, and it never changes the price. Admins see it.
 - API JSON uses camelCase (`priceCents`). Database columns use snake_case (`price_cents`), mapped by Drizzle.
 - Images go to object storage only. Never store image bytes in PostgreSQL.
 - Never commit `.env` files, API keys, or real inventory exports. Seed data uses fictional brands (`Stride`, `Vantor`, `Northline`).
@@ -878,6 +879,7 @@ export const quotations = pgTable("quotations", {
   quotedModelName: text("quoted_model_name"),
   quotedFactoryName: text("quoted_factory_name"),
   quotedPriceCents: integer("quoted_price_cents"),
+  preferredSize: text("preferred_size"),
   adminNotes: text("admin_notes"),
   quotedByUserId: uuid("quoted_by_user_id").references(() => users.id),
   expiresAt: timestamp("expires_at", { withTimezone: true }),
@@ -2445,36 +2447,46 @@ git commit -m "docs: add local setup and run instructions to README"
 ### Task 3.1: Shared Quotation Schemas
 
 **Files:** Create `shared/src/schemas/quotation.ts`, `shared/src/schemas/quotation.test.ts`. Modify `shared/src/index.ts`.
-**Interfaces:** `quotationPublicSchema` (`code`, `status`, `source`, `customerImageUrl`, `aiResult`, `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes` (only in admin schema), `expiresAt`, `createdAt`), `createQuotationFromProductSchema` (`{ productId: uuid }`), `QuotationStatus` comes from `QUOTATION_STATUSES`.
+**Interfaces:** `quotationPublicSchema` (`code`, `status`, `source`, `customerImageUrl`, `aiResult`, `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `preferredSize`, `adminNotes` (only in admin schema), `expiresAt`, `createdAt`), `createQuotationFromProductSchema` (`{ productId: uuid, preferredSize?: string | null }`), `requestQuotationBodySchema` (`{ preferredSize?: string | null }`), `preferredSizeInputSchema` (trimmed, max 50 characters, blank becomes `null`), `QuotationStatus` comes from `QUOTATION_STATUSES`.
 
-- [ ] Test first: status outside the enum is rejected; `productId` must be a UUID. Implement and run `npm run build:shared`.
+- [ ] Test first: status outside the enum is rejected; `productId` must be a UUID; `preferredSize` over 50 characters is rejected; a blank `preferredSize` becomes `null`. Implement and run `npm run build:shared`.
 
 ### Task 3.2: Code Generator and Quotations Service
 
 **Files:** Create `server/src/modules/quotations/code-generator.ts`, `quotations.service.ts`, `quotations.repository.ts` (internal), and tests `code-generator.test.ts`, `quotations.service.test.ts`.
-**Interfaces:** `generateQuotationCode(): string` returns `RKX-` plus 5 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no `0`, `O`, `1`, `I`). `QuotationsService.createFromProduct(productId)`, `createFromScan({ customerImageUrl, aiResult, matchedProductId | null })`, `getByCode(code)`.
+**Interfaces:** `generateQuotationCode(): string` returns `RKX-` plus 5 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no `0`, `O`, `1`, `I`). `QuotationsService.createFromProduct(productId, preferredSize?)`, `requestManualQuote(code, { preferredSize? })`, `createFromScan({ customerImageUrl, aiResult, matchedProductId | null })`, `getByCode(code)`.
 
-- [ ] Test first: code matches `/^RKX-[A-HJ-NP-Z2-9]{5}$/`; 1,000 generated codes are unique; `createFromProduct` snapshots name, factory, and price, then updating the product price does not change the stored quote; `getByCode` returns `EXPIRED` when `expiresAt` is in the past.
+- [ ] Test first: code matches `/^RKX-[A-HJ-NP-Z2-9]{5}$/`; 1,000 generated codes are unique; `createFromProduct` snapshots name, factory, and price, then updating the product price does not change the stored quote; `getByCode` returns `EXPIRED` when `expiresAt` is in the past; a `preferredSize` passed to `createFromProduct` is stored, and a missing one is `null`; `requestManualQuote` saves `preferredSize` on a `SCANNED` quote (moving it to `PENDING_QUOTE`) and on a `QUOTED` scan match (status unchanged); a blank or missing size never overwrites a saved one; none of these change the price.
 - [ ] Implement. Insert retries up to 5 times if the unique `code` constraint fails. Quotes from products expire after 48 hours. Quotes from scans with no match start as `PENDING_QUOTE`.
 
 ### Task 3.3: Quotation Routes and Scan Integration
 
 **Files:** Create `server/src/modules/quotations/quotations.routes.ts`, `quotations.routes.test.ts`. Modify `server/src/modules/vision/vision.service.ts` to create a quotation after each scan, and `server/src/app.ts` to register the routes.
-**Interfaces:** `POST /api/quotations` (body `{ productId }`, returns `201` with the quotation), `GET /api/quotations/:code` (returns `200` or `404`). The scan response gains `quotation: { code, status }`.
+**Interfaces:** `POST /api/quotations` (body `{ productId, preferredSize? }`, returns `201` with the quotation), `GET /api/quotations/:code` (returns `200` or `404`), `POST /api/quotations/:code/request` (optional body `{ preferredSize }`, returns the quotation or `404`). The scan response gains `quotation: { code, status }`.
 
-- [ ] Test first: create from catalogue returns `201` with `status: "QUOTED"`; unknown product returns `404`; unknown code returns `404`; scan with no match returns `PENDING_QUOTE`.
+- [ ] Test first: create from catalogue returns `201` with `status: "QUOTED"`; unknown product returns `404`; unknown code returns `404`; scan with no match returns `PENDING_QUOTE`; create with `preferredSize` passes it to the service and a blank one is treated as no preference; `preferredSize` over 50 characters returns `400`; `POST /request` works with no body and saves `preferredSize` when sent.
 - [ ] Implement, then run the route tests.
 
 ### Task 3.4: Public Quotation Page and QR Code
 
-**Files:** Create `client/src/pages/QuotationPage.tsx`, `client/src/components/QuoteQr.tsx`, `client/src/components/StatusPill.tsx`, `client/src/lib/quote-summary.ts`, `client/src/lib/quote-summary.test.ts`. Modify `client/src/App.tsx` (route `/q/:code`), `client/src/pages/ProductDetailPage.tsx` (enable "Request quote", which posts to `/api/quotations` and navigates to `/q/:code`), and `client/src/pages/ScanPage.tsx` (navigate to `/q/:code` after a scan).
-**Interfaces:** `buildQuoteSummary(quote): string` (pure, tested) returns the text customers paste into social media, including the code and link. `QuoteQr` renders `qrcode.react` for `${window.location.origin}/q/${code}`.
+**Files:** Create `client/src/pages/QuotationPage.tsx`, `client/src/components/QuoteQr.tsx`, `client/src/components/StatusPill.tsx`, `client/src/components/PreferredSizeField.tsx`, `client/src/lib/quote-summary.ts`, `client/src/lib/quote-summary.test.ts`. Modify `client/src/App.tsx` (route `/q/:code`), `client/src/pages/ProductDetailPage.tsx` (enable "Request quote" with an optional preferred size input, which posts to `/api/quotations` and navigates to `/q/:code`), and `client/src/pages/ScanPage.tsx` (optional preferred size input next to **Get Quotation**; the button saves the size through `POST /api/quotations/:code/request`, then navigates to `/q/:code`, for both `SCANNED` and `QUOTED` matches).
+**Interfaces:** `buildQuoteSummary(quote): string` (pure, tested) returns the text customers paste into social media, including the code, a `Preferred Size:` line when one is set, and the link. `QuoteQr` renders `qrcode.react` for `${window.location.origin}/q/${code}`. `PreferredSizeField` is a shared, optional, text input (max 50 characters) used on both pages.
 
-- [ ] Test first: `buildQuoteSummary` includes the code, model, factory, price, and link; a pending quote says "Pending manual quote from reelkix".
+- [ ] Test first: `buildQuoteSummary` includes the code, model, factory, price, and link; a pending quote says "Pending manual quote from reelkix"; the `Preferred Size:` line appears only when a size is set.
 - [ ] Implement the page with a status pill, the snapshotted quote card, the QR code, "Copy quote summary" (`navigator.clipboard.writeText` with a fallback message), and "Message reelkix" links from `VITE_FB_URL` and `VITE_IG_URL`.
 - [ ] Verify on a phone: scan the QR code with the camera app and confirm it opens `/q/:code`.
 
-**Phase 3 Done When:** Both the catalogue and the scan land on `/q/:code` with a working QR code and copy and share actions. Prices stay unchanged after a product edit. `npm run typecheck`, `npm run lint`, and `npm test` pass.
+### Enhancement: Optional Preferred Size
+
+Some products have a different price per size, so the customer's size preference is captured before the quote is requested. The field is optional.
+
+- [ ] Migration `0006_curved_whistler`: adds nullable `quotations.preferred_size` (`text`). Run `npm run db:migrate` on each environment.
+- [ ] Customer input on the product page ("Request quote") and on the scan result ("Get Quotation"), both through `PreferredSizeField`.
+- [ ] Shown on `/q/:code` (`Preferred size` row) and in **Copy quote summary** (`Preferred Size:` line). Shown to admins in the Quotations queue (`Preferred size: … / Not specified`).
+- [ ] Never changes the quoted price and is not part of the snapshot.
+- [ ] Verify: `npm run typecheck`, `npm run lint`, and `npm test` pass.
+
+**Phase 3 Done When:** Both the catalogue and the scan land on `/q/:code` with a working QR code and copy and share actions. Prices stay unchanged after a product edit. An optional preferred size, when entered, reaches the quotation, `/q/:code`, and the copy summary. `npm run typecheck`, `npm run lint`, and `npm test` pass.
 
 ---
 
@@ -2525,9 +2537,9 @@ git commit -m "docs: add local setup and run instructions to README"
 ### Task 4.5: Quotation Queue and Manual Quoting
 
 **Files:** Create `server/src/modules/admin/admin-quotations.routes.ts`, `admin-quotations.test.ts`. Extend `server/src/modules/quotations/quotations.service.ts` with `listForAdmin(filters)` and `updateManualQuote(id, input, actorUserId)`.
-**Interfaces:** `GET /api/admin/quotations?status=PENDING_QUOTE`, `PATCH /api/admin/quotations/:id` (body: `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes`, `status`).
+**Interfaces:** `GET /api/admin/quotations?status=PENDING_QUOTE` (each item includes `preferredSize`, `null` when the customer gave none), `PATCH /api/admin/quotations/:id` (body: `quotedModelName`, `quotedFactoryName`, `quotedPriceCents`, `adminNotes`, `status`).
 
-- [ ] Test first: `PENDING_QUOTE` with a price becomes `QUOTED`; the public `GET /api/quotations/:code` shows the new values immediately; `quotedByUserId` is set.
+- [ ] Test first: `PENDING_QUOTE` with a price becomes `QUOTED`; the public `GET /api/quotations/:code` shows the new values immediately; `quotedByUserId` is set; the admin list includes the customer's `preferredSize` and the queue shows `Not specified` when it is empty.
 - [ ] Implement. The admin module calls `QuotationsService` only, never the quotations repository.
 
 ### Task 4.6: Super Admin User Management and Admin UI

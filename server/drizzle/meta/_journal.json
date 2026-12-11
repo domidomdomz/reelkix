@@ -43,6 +43,13 @@
       "when": 1797002771833,
       "tag": "0005_wise_madripoor",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797004736058,
+      "tag": "0006_curved_whistler",
+      "breakpoints": true
     }
   ]
 }

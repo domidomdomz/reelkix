@@ -1,6 +1,7 @@
 import type { ConfidenceLevel, ScanResponse } from "@reelkix/shared";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { PreferredSizeField } from "../components/PreferredSizeField";
 import { useCamera } from "../hooks/useCamera";
 import { requestManualQuotation, scanImage } from "../lib/api";
 import { compressImage } from "../lib/image-compress";
@@ -27,6 +28,8 @@ export function ScanPage() {
   const [selectedBlob, setSelectedBlob] = useState<Blob | null>(null);
   const [scanState, setScanState] = useState<ScanState>({ status: "idle" });
   const [requestingQuote, setRequestingQuote] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [preferredSize, setPreferredSize] = useState("");
 
   useEffect(() => {
     const video = videoRef.current;
@@ -94,6 +97,20 @@ export function ScanPage() {
     });
     setSelectedBlob(null);
     setScanState({ status: "idle" });
+    setQuoteError(null);
+    setPreferredSize("");
+  }
+
+  async function handleGetQuotation(code: string) {
+    setRequestingQuote(true);
+    setQuoteError(null);
+    try {
+      await requestManualQuotation(code, preferredSize.trim() || null);
+      navigate(`/q/${encodeURIComponent(code)}`);
+    } catch (err: unknown) {
+      setQuoteError(err instanceof Error ? err.message : "Failed to request quotation");
+      setRequestingQuote(false);
+    }
   }
 
   return (
@@ -290,7 +307,7 @@ export function ScanPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-neutral-50 p-4">
+            <div className="space-y-3 rounded-lg bg-neutral-50 p-4">
               <div>
                 <p className="text-sm font-semibold text-neutral-900">
                   Want a quotation for this item?
@@ -301,33 +318,31 @@ export function ScanPage() {
                     : "Get a shareable quotation code and QR code for a manual quote from reelkix."}
                 </p>
               </div>
-              {scanState.data.quotation.status === "SCANNED" ? (
+
+              <PreferredSizeField
+                id="scan-preferred-size"
+                value={preferredSize}
+                onChange={setPreferredSize}
+                disabled={requestingQuote}
+                hint="Some items are priced by size, so add yours before getting the quote."
+              />
+
+              {quoteError && (
+                <p role="alert" className="text-sm text-rose-800">
+                  {quoteError}
+                </p>
+              )}
+
+              <div className="flex justify-end">
                 <button
                   type="button"
                   disabled={requestingQuote}
-                  onClick={async () => {
-                    setRequestingQuote(true);
-                    try {
-                      await requestManualQuotation(scanState.data.quotation.code);
-                      navigate(
-                        `/q/${encodeURIComponent(scanState.data.quotation.code)}`,
-                      );
-                    } finally {
-                      setRequestingQuote(false);
-                    }
-                  }}
+                  onClick={() => void handleGetQuotation(scanState.data.quotation.code)}
                   className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                 >
                   {requestingQuote ? "Requesting…" : "Get Quotation"}
                 </button>
-              ) : (
-                <Link
-                  to={`/q/${encodeURIComponent(scanState.data.quotation.code)}`}
-                  className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
-                >
-                  Get Quotation
-                </Link>
-              )}
+              </div>
             </div>
           </div>
         </div>

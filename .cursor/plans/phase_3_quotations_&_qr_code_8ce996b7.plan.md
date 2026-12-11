@@ -14,6 +14,9 @@ todos:
   - id: phase3-quotation-ui
     content: "Task 3.4: Build /q/:code QuotationPage with QR code, copy summary, and social media CTAs, and wire from catalogue and scan"
     status: pending
+  - id: phase3-preferred-size
+    content: "Enhancement: optional customer preferred size (text, max 50 chars) captured before Request quote / Get Quotation, stored on quotations.preferred_size, shown on /q/:code and in the copy summary, never changes price"
+    status: completed
 ---
 
 # Phase 3: Quotations, Unique ID & QR Code
@@ -49,3 +52,13 @@ todos:
 - **Files:** [client/src/pages/QuotationPage.tsx](client/src/pages/QuotationPage.tsx), [client/src/components/QuoteQr.tsx](client/src/components/QuoteQr.tsx), [client/src/components/StatusPill.tsx](client/src/components/StatusPill.tsx), [client/src/lib/quote-summary.ts](client/src/lib/quote-summary.ts), [client/src/lib/quote-summary.test.ts](client/src/lib/quote-summary.test.ts), [client/src/pages/ProductDetailPage.tsx](client/src/pages/ProductDetailPage.tsx), [client/src/pages/ScanPage.tsx](client/src/pages/ScanPage.tsx)
 - **Produces:** `/q/:code` page with QR code, snapshotted quote card, copy summary button, and FB/IG CTA buttons (`VITE_FB_URL`, `VITE_IG_URL`).
 - **Verify:** Both catalogue and scan flows navigate to `/q/:code`; QR code scans on a phone; `npm run typecheck && npm run lint && npm test` pass.
+
+### Enhancement: Optional Preferred Size
+
+**Why:** Some products have a different price per size, so the customer's size preference is captured before the quote is requested. It is optional and never changes the price.
+
+- **Shared:** `preferredSizeInputSchema` (trim, max 50, blank becomes `null`); `preferredSize` on `quotationPublicSchema`; `preferredSize` on `createQuotationFromProductSchema`; `requestQuotationBodySchema`. Files: [shared/src/schemas/quotation.ts](shared/src/schemas/quotation.ts), [shared/src/schemas/quotation.test.ts](shared/src/schemas/quotation.test.ts).
+- **Database:** `quotations.preferred_size` (`text`, nullable). Migration [server/drizzle/0006_curved_whistler.sql](server/drizzle/0006_curved_whistler.sql). Run `npm run db:migrate` on each environment.
+- **Server:** `createFromProduct(productId, preferredSize?)` and `requestManualQuote(code, { preferredSize? })` save the size, and a blank or missing value never overwrites a saved one. `POST /api/quotations/:code/request` accepts an optional body. Files: [server/src/modules/quotations/quotations.service.ts](server/src/modules/quotations/quotations.service.ts), [server/src/modules/quotations/quotations.routes.ts](server/src/modules/quotations/quotations.routes.ts), and their tests.
+- **Client:** shared `PreferredSizeField` on [ProductDetailPage.tsx](client/src/pages/ProductDetailPage.tsx) ("Request quote") and [ScanPage.tsx](client/src/pages/ScanPage.tsx) ("Get Quotation", now a button that saves the size, then navigates, for both `SCANNED` and `QUOTED` matches). `QuotationPage` shows a `Preferred size` row, and `buildQuoteSummary` adds `Preferred Size:` when set.
+- **Verify:** `buildQuoteSummary` tests cover the line; quotation service and route tests cover storage, blank handling, and the optional request body; `npm run typecheck && npm run lint && npm test` pass.

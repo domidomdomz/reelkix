@@ -402,6 +402,9 @@ export function AdminQuotationsPage() {
                             Price: {formatPrice(quotation.quotedPriceCents, DEFAULT_CURRENCY)}
                           </span>
                         )}
+                        <span>
+                          Preferred size: {quotation.preferredSize ?? "Not specified"}
+                        </span>
                         <span>Created: {new Date(quotation.createdAt).toLocaleString()}</span>
                       </div>
 
