@@ -12,6 +12,7 @@ function toPublicProduct(row: ProductRow): Product {
   return {
     id: row.id,
     slug: row.slug,
+    sku: row.sku,
     name: row.name,
     brand: row.brand,
     category: row.category,

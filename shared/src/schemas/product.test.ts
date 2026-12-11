@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { productListQuerySchema } from "./product.js";
+import { productListQuerySchema, productSchema } from "./product.js";
 
 describe("productListQuerySchema", () => {
   it("applies pagination defaults", () => {
@@ -28,5 +28,33 @@ describe("productListQuerySchema", () => {
 
   it("rejects a limit above 50", () => {
     expect(productListQuerySchema.safeParse({ limit: "51" }).success).toBe(false);
+  });
+});
+
+describe("productSchema", () => {
+  const baseProduct = {
+    id: "00000000-0000-4000-8000-000000000001",
+    slug: "stride-court-high-white-replica",
+    sku: "STR-CH-001",
+    name: "Stride Court High",
+    brand: "Stride",
+    category: "shoes",
+    conditionType: "replica",
+    factoryName: "Factory A",
+    colorway: "White/Black",
+    priceCents: 350000,
+    currency: "PHP",
+    aliases: ["court high"],
+    imageUrls: [],
+    isAvailable: true,
+  };
+
+  it("accepts a non-empty sku or null", () => {
+    expect(productSchema.safeParse(baseProduct).success).toBe(true);
+    expect(productSchema.safeParse({ ...baseProduct, sku: null }).success).toBe(true);
+  });
+
+  it("rejects an empty string sku", () => {
+    expect(productSchema.safeParse({ ...baseProduct, sku: "" }).success).toBe(false);
   });
 });

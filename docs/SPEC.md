@@ -83,6 +83,7 @@
 
 ### `products`
 - `id` (uuid, PK)
+- `sku` (text, unique, nullable) — e.g. `"DZ5485-612"` (optional for generic apparel/replicas)
 - `name` (text, not null) — e.g. `"Air Jordan 1 High Chicago"`
 - `brand` (text, not null)
 - `category` (enum: `shoes` | `shirts` | `pants` | `sunglasses` | `apparel_other`, not null)

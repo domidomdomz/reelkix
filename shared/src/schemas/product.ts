@@ -7,6 +7,7 @@ export const conditionTypeSchema = z.enum(CONDITION_TYPES);
 export const productSchema = z.object({
   id: z.string().uuid(),
   slug: z.string().min(1),
+  sku: z.string().min(1).nullable(),
   name: z.string().min(1),
   brand: z.string().min(1),
   category: productCategorySchema,

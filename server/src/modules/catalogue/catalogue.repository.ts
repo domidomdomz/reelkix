@@ -15,6 +15,7 @@ export function buildProductFilters(query: ProductListQuery): SQL[] {
     const searchCondition = or(
       ilike(products.name, pattern),
       ilike(products.brand, pattern),
+      ilike(products.sku, pattern),
       ilike(products.colorway, pattern),
       sql`array_to_string(${products.aliases}, ' ') ilike ${pattern}`,
     );

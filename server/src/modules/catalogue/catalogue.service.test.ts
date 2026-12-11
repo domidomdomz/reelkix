@@ -59,6 +59,12 @@ describe("catalogue service", () => {
     expect(result.items.map((p) => p.slug)).toEqual(["stride-shield-sunglasses-black-authentic"]);
   });
 
+  it("searches sku case-insensitively", async () => {
+    const result = await service.listProducts(query({ q: "str-ch-001" }));
+    expect(result.items.map((p) => p.slug)).toEqual(["stride-court-high-white-replica"]);
+    expect(result.items[0]?.sku).toBe("STR-CH-001");
+  });
+
   it("filters by brand case-insensitively", async () => {
     const result = await service.listProducts(query({ brand: "vantor" }));
     expect(result.items.every((p) => p.brand === "Vantor")).toBe(true);

@@ -3,6 +3,7 @@ import type { NewProduct } from "./schema.js";
 export const seedProducts: NewProduct[] = [
   {
     slug: "stride-court-high-white-replica",
+    sku: "STR-CH-001",
     name: "Stride Court High",
     brand: "Stride",
     category: "shoes",
@@ -27,6 +28,7 @@ export const seedProducts: NewProduct[] = [
   },
   {
     slug: "vantor-hoop-pro-red-authentic",
+    sku: "VNT-HP-101",
     name: "Vantor Hoop Pro",
     brand: "Vantor",
     category: "shoes",

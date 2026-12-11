@@ -26,6 +26,12 @@ todos:
   - id: phase1-catalogue-ui
     content: "Task 1.8: Build mobile-first CataloguePage, FilterBar, ProductDetailPage, and run full verification"
     status: pending
+  - id: phase1-product-sku
+    content: "Add optional unique sku field to product Zod schema, Drizzle table/migration, seed data, search, and detail UI"
+    status: pending
+  - id: phase1-local-readme
+    content: "Task 1.9: Add README.md with step-by-step instructions on how to run the app locally"
+    status: pending
 ---
 
 # Phase 1: Foundation & Public Catalogue
@@ -92,5 +98,10 @@ flowchart LR
 
 ### Task 1.8: Mobile-First Public Catalogue UI
 - **Files:** [client/src/lib/api.ts](client/src/lib/api.ts), [client/src/lib/format.ts](client/src/lib/format.ts), [client/src/lib/catalogue-query.ts](client/src/lib/catalogue-query.ts), [client/src/hooks/useAsync.ts](client/src/hooks/useAsync.ts), [client/src/hooks/useProducts.ts](client/src/hooks/useProducts.ts), [client/src/components/ProductCard.tsx](client/src/components/ProductCard.tsx), [client/src/components/FilterBar.tsx](client/src/components/FilterBar.tsx), [client/src/pages/CataloguePage.tsx](client/src/pages/CataloguePage.tsx), [client/src/pages/ProductDetailPage.tsx](client/src/pages/ProductDetailPage.tsx)
-- **Produces:** Mobile-first 2-col/4-col catalogue grid, URL-synced filters, pagination, and product detail page.
+- **Produces:** Mobile-first 2-col/4-col catalogue grid, URL-synced filters (including `sku` search), pagination, and product detail page displaying `sku`.
 - **Verify:** `npm run typecheck && npm run lint && npm test` pass, plus manual check at 390px viewport.
+
+### Task 1.9: Local Setup README
+- **Files:** [README.md](README.md)
+- **Produces:** Step-by-step instructions on prerequisites, `.env` setup, Docker Postgres, migrations, seeding, running `npm run dev`, and verification commands.
+- **Verify:** A developer can run the app locally following only `README.md`.

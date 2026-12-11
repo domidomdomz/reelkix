@@ -44,6 +44,7 @@ export const products = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull().unique(),
+    sku: text("sku").unique(),
     name: text("name").notNull(),
     brand: text("brand").notNull(),
     category: productCategoryEnum("category").notNull(),

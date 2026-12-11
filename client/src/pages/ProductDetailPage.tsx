@@ -29,6 +29,8 @@ export function ProductDetailPage() {
       <p className="text-xs uppercase tracking-wide text-neutral-500">{product.brand}</p>
       <h1 className="text-2xl font-bold">{product.name}</h1>
       <dl className="grid grid-cols-2 gap-2 text-sm">
+        <dt className="text-neutral-500">SKU</dt>
+        <dd>{product.sku ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Condition</dt>
         <dd className="capitalize">{product.conditionType}</dd>
         <dt className="text-neutral-500">Factory</dt>

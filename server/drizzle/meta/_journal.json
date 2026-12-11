@@ -8,6 +8,20 @@
       "when": 1796956810881,
       "tag": "0000_yellow_lionheart",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796958743732,
+      "tag": "0001_lonely_epoch",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796959162314,
+      "tag": "0002_foamy_ted_forrester",
+      "breakpoints": true
     }
   ]
 }

@@ -360,6 +360,7 @@ export const conditionTypeSchema = z.enum(CONDITION_TYPES);
 
 export const productSchema = z.object({
   id: z.string().uuid(),
+  sku: z.string().min(1).nullable(),
   slug: z.string().min(1),
   name: z.string().min(1),
   brand: z.string().min(1),
@@ -832,6 +833,7 @@ export const products = pgTable(
   "products",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    sku: text("sku").unique(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
     brand: text("brand").notNull(),
@@ -1025,6 +1027,7 @@ import type { NewProduct } from "./schema.js";
 
 export const seedProducts: NewProduct[] = [
   {
+    sku: "STR-CH-001",
     slug: "stride-court-high-white-replica",
     name: "Stride Court High",
     brand: "Stride",
@@ -1049,6 +1052,7 @@ export const seedProducts: NewProduct[] = [
     isAvailable: true,
   },
   {
+    sku: "VNT-HP-101",
     slug: "vantor-hoop-pro-red-authentic",
     name: "Vantor Hoop Pro",
     brand: "Vantor",
@@ -1313,6 +1317,7 @@ export function buildProductFilters(query: ProductListQuery): SQL[] {
     const pattern = `%${escapeLike(query.q)}%`;
     const searchCondition = or(
       ilike(products.name, pattern),
+      ilike(products.sku, pattern),
       ilike(products.brand, pattern),
       ilike(products.colorway, pattern),
       sql`array_to_string(${products.aliases}, ' ') ilike ${pattern}`,
@@ -1375,6 +1380,7 @@ export interface CatalogueService {
 function toPublicProduct(row: ProductRow): Product {
   return {
     id: row.id,
+    sku: row.sku,
     slug: row.slug,
     name: row.name,
     brand: row.brand,
@@ -2231,6 +2237,8 @@ export function ProductDetailPage() {
       <p className="text-xs uppercase tracking-wide text-neutral-500">{product.brand}</p>
       <h1 className="text-2xl font-bold">{product.name}</h1>
       <dl className="grid grid-cols-2 gap-2 text-sm">
+        <dt className="text-neutral-500">SKU</dt>
+        <dd>{product.sku ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Condition</dt>
         <dd className="capitalize">{product.conditionType}</dd>
         <dt className="text-neutral-500">Factory</dt>
@@ -2299,9 +2307,31 @@ git add -A
 git commit -m "feat(catalogue-ui): add mobile-first catalogue, filters, and product detail"
 ```
 
+## Task 1.9: Local Setup README
+
+**Files:**
+- Create: `README.md`
+
+**Interfaces:**
+- Consumes: root scripts (`dev`, `typecheck`, `lint`, `test`), `docker-compose.yml`, `server/.env.example`, `client/.env.example`
+- Produces: developer quickstart documentation for running `reelkix` locally
+
+- [ ] **Step 1: Write `README.md` with local setup & run instructions**
+  - Prerequisites (Node.js 20.11+, npm 10+, Docker Desktop).
+  - Step-by-step setup: `npm install`, `Copy-Item server\.env.example server\.env`, `docker compose up -d`, create `reelkix_test` DB, `npm run db:migrate -w server`, `npm run db:seed -w server`, `npm run dev`.
+  - Verification commands: `npm run typecheck`, `npm run lint`, `npm test`.
+  - Local URLs (`http://localhost:5173` client, `http://localhost:3000/api/health` and `/api/health/ready` server).
+
+- [ ] **Step 2: Commit**
+
+```powershell
+git add README.md
+git commit -m "docs: add local setup and run instructions to README"
+```
+
 ## Phase 1 Done When
 
-- All 8 tasks are committed in order on the local `main` branch.
+- All 9 tasks are committed in order on the local `main` branch.
 - `npm run typecheck`, `npm run lint`, and `npm test` pass from the repo root.
 - The manual check in Task 1.8 Step 11 passes on a phone-sized viewport.
 
