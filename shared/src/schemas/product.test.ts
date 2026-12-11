@@ -42,6 +42,7 @@ describe("productSchema", () => {
     conditionType: "replica",
     factoryName: "Factory A",
     colorway: "White/Black",
+    sizeRange: "US7 - US13",
     priceCents: 350000,
     currency: "PHP",
     aliases: ["court high"],
@@ -56,5 +57,14 @@ describe("productSchema", () => {
 
   it("rejects an empty string sku", () => {
     expect(productSchema.safeParse({ ...baseProduct, sku: "" }).success).toBe(false);
+  });
+
+  it("accepts a non-empty sizeRange or null", () => {
+    expect(productSchema.safeParse(baseProduct).success).toBe(true);
+    expect(productSchema.safeParse({ ...baseProduct, sizeRange: null }).success).toBe(true);
+  });
+
+  it("rejects an empty string sizeRange", () => {
+    expect(productSchema.safeParse({ ...baseProduct, sizeRange: "" }).success).toBe(false);
   });
 });

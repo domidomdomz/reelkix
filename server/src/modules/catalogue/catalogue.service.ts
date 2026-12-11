@@ -29,6 +29,7 @@ function toPublicProduct(row: ProductRow): Product {
     conditionType: row.conditionType,
     factoryName: row.factoryName,
     colorway: row.colorway,
+    sizeRange: row.sizeRange,
     priceCents: row.priceCents,
     currency: row.currency,
     aliases: row.aliases,

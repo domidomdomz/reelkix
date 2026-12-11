@@ -28,6 +28,9 @@ todos:
     status: pending
   - id: phase1-product-sku
     content: "Add optional unique sku field to product Zod schema, Drizzle table/migration, seed data, search, and detail UI"
+    status: completed
+  - id: phase1-product-size-range
+    content: "Add optional sizeRange (size_range) field to product Zod schema, Drizzle table/migration, seed data, and detail UI"
     status: pending
   - id: phase1-local-readme
     content: "Task 1.9: Add README.md with step-by-step instructions on how to run the app locally"
@@ -98,7 +101,7 @@ flowchart LR
 
 ### Task 1.8: Mobile-First Public Catalogue UI
 - **Files:** [client/src/lib/api.ts](client/src/lib/api.ts), [client/src/lib/format.ts](client/src/lib/format.ts), [client/src/lib/catalogue-query.ts](client/src/lib/catalogue-query.ts), [client/src/hooks/useAsync.ts](client/src/hooks/useAsync.ts), [client/src/hooks/useProducts.ts](client/src/hooks/useProducts.ts), [client/src/components/ProductCard.tsx](client/src/components/ProductCard.tsx), [client/src/components/FilterBar.tsx](client/src/components/FilterBar.tsx), [client/src/pages/CataloguePage.tsx](client/src/pages/CataloguePage.tsx), [client/src/pages/ProductDetailPage.tsx](client/src/pages/ProductDetailPage.tsx)
-- **Produces:** Mobile-first 2-col/4-col catalogue grid, URL-synced filters (including `sku` search), pagination, and product detail page displaying `sku`.
+- **Produces:** Mobile-first 2-col/4-col catalogue grid, URL-synced filters (including `sku` search), pagination, and product detail page displaying `sku` and `sizeRange`.
 - **Verify:** `npm run typecheck && npm run lint && npm test` pass, plus manual check at 390px viewport.
 
 ### Task 1.9: Local Setup README

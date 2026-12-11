@@ -14,6 +14,7 @@ export const productSchema = z.object({
   conditionType: conditionTypeSchema,
   factoryName: z.string().nullable(),
   colorway: z.string().nullable(),
+  sizeRange: z.string().min(1).nullable(),
   priceCents: z.number().int().nonnegative(),
   currency: z.string().length(3),
   aliases: z.array(z.string()),

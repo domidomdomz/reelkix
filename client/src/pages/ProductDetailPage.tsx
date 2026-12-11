@@ -37,6 +37,8 @@ export function ProductDetailPage() {
         <dd>{product.factoryName ?? "Not applicable"}</dd>
         <dt className="text-neutral-500">Colorway</dt>
         <dd>{product.colorway ?? "Not specified"}</dd>
+        <dt className="text-neutral-500">Size range</dt>
+        <dd>{product.sizeRange ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Category</dt>
         <dd className="capitalize">{product.category.replace("_", " ")}</dd>
       </dl>

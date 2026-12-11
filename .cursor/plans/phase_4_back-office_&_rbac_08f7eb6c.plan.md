@@ -53,7 +53,7 @@ todos:
 
 ### Task 4.4: Admin Product CRUD
 - **Files:** [shared/src/schemas/product-admin.ts](shared/src/schemas/product-admin.ts), [server/src/modules/admin/admin-products.service.ts](server/src/modules/admin/admin-products.service.ts), [server/src/modules/admin/admin-products.routes.ts](server/src/modules/admin/admin-products.routes.ts), [server/src/modules/admin/admin-products.test.ts](server/src/modules/admin/admin-products.test.ts)
-- **Produces:** `GET/POST/PATCH/DELETE /api/admin/products` (including optional unique `sku`; DELETE archives via `isAvailable = false`) + image upload via `StorageAdapter`.
+- **Produces:** `GET/POST/PATCH/DELETE /api/admin/products` (including optional unique `sku` and optional `sizeRange`; DELETE archives via `isAvailable = false`) + image upload via `StorageAdapter`.
 - **TDD:** Create (`201`), duplicate slug (`409`), PATCH price, DELETE hides from public catalogue.
 
 ### Task 4.5: Quotation Queue & Manual Quoting

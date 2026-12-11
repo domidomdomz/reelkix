@@ -368,6 +368,7 @@ export const productSchema = z.object({
   conditionType: conditionTypeSchema,
   factoryName: z.string().nullable(),
   colorway: z.string().nullable(),
+  sizeRange: z.string().min(1).nullable(),
   priceCents: z.number().int().nonnegative(),
   currency: z.string().length(3),
   aliases: z.array(z.string()),
@@ -841,6 +842,7 @@ export const products = pgTable(
     conditionType: conditionTypeEnum("condition_type").notNull(),
     factoryName: text("factory_name"),
     colorway: text("colorway"),
+    sizeRange: text("size_range"),
     priceCents: integer("price_cents").notNull(),
     currency: text("currency").notNull().default(DEFAULT_CURRENCY),
     aliases: text("aliases")
@@ -1035,6 +1037,7 @@ export const seedProducts: NewProduct[] = [
     conditionType: "replica",
     factoryName: "Factory A",
     colorway: "White/Black",
+    sizeRange: "US7 - US13",
     priceCents: 350000,
     aliases: ["court high", "stride court", "SCH"],
     isAvailable: true,
@@ -1060,6 +1063,7 @@ export const seedProducts: NewProduct[] = [
     conditionType: "authentic",
     factoryName: null,
     colorway: "Red/White",
+    sizeRange: "EU36 - EU45",
     priceCents: 1250000,
     aliases: ["hoop pro", "vantor hoops"],
     isAvailable: true,
@@ -1388,6 +1392,7 @@ function toPublicProduct(row: ProductRow): Product {
     conditionType: row.conditionType,
     factoryName: row.factoryName,
     colorway: row.colorway,
+    sizeRange: row.sizeRange,
     priceCents: row.priceCents,
     currency: row.currency,
     aliases: row.aliases,
@@ -2245,6 +2250,8 @@ export function ProductDetailPage() {
         <dd>{product.factoryName ?? "Not applicable"}</dd>
         <dt className="text-neutral-500">Colorway</dt>
         <dd>{product.colorway ?? "Not specified"}</dd>
+        <dt className="text-neutral-500">Size Range</dt>
+        <dd>{product.sizeRange ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Category</dt>
         <dd className="capitalize">{product.category.replace("_", " ")}</dd>
       </dl>
@@ -2476,7 +2483,7 @@ git commit -m "docs: add local setup and run instructions to README"
 
 ### Task 4.4: Admin Product CRUD
 
-**Files:** Create `shared/src/schemas/product-admin.ts` (create and update schemas, including optional unique `sku` and `slug` derived from name when omitted), `server/src/modules/admin/admin-products.routes.ts`, `admin-products.service.ts`, `admin-products.test.ts`.
+**Files:** Create `shared/src/schemas/product-admin.ts` (create and update schemas, including optional unique `sku`, optional `sizeRange`, and `slug` derived from name when omitted), `server/src/modules/admin/admin-products.routes.ts`, `admin-products.service.ts`, `admin-products.test.ts`.
 **Interfaces:** `GET /api/admin/products`, `POST`, `PATCH /:id`, `DELETE /:id` (archive: sets `isAvailable = false`). Image upload uses `StorageAdapter` and appends to `imageUrls`.
 - [ ] Test first: create with aliases returns `201`; duplicate slug returns `409`; PATCH updates price; DELETE hides the product from the public catalogue; `admin` and `super_admin` can both use these routes.
 - [ ] Implement.

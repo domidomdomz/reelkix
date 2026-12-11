@@ -29,6 +29,13 @@
       "when": 1796963723995,
       "tag": "0003_enable_pg_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796964595837,
+      "tag": "0004_dusty_hydra",
+      "breakpoints": true
     }
   ]
 }

@@ -51,6 +51,7 @@ export const products = pgTable(
     conditionType: conditionTypeEnum("condition_type").notNull(),
     factoryName: text("factory_name"),
     colorway: text("colorway"),
+    sizeRange: text("size_range"),
     priceCents: integer("price_cents").notNull(),
     currency: text("currency").notNull().default(DEFAULT_CURRENCY),
     aliases: text("aliases")

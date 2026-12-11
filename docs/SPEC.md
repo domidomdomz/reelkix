@@ -30,7 +30,7 @@
 ### Flow A: Public Catalogue
 1. Customer visits `/catalogue` (or `/`).
 2. Can search by keyword and filter by `category` (Shoes, Apparel, Sunglasses, etc.), `condition_type` (Replica, Authentic), `brand`, and `price` range.
-3. Clicking a product shows full details: photos, model name, colorway, factory/batch name, price, category, and a **"Request Quote"** button that pre-fills a quotation.
+3. Clicking a product shows full details: photos, model name, colorway, factory/batch name, available size range (factory-produced range, e.g. `US7 - US13`, `EU36 - EU45`, `S - XXL`; not inventory stock), price, category, and a **"Request Quote"** button that pre-fills a quotation.
 
 ### Flow B: Visual Scan & Quotation
 1. Customer visits `/scan` on mobile or desktop.
@@ -90,6 +90,7 @@
 - `condition_type` (enum: `replica` | `authentic`, not null)
 - `factory_name` (text, nullable) — e.g. `"LJR"`, `"GX"`, or `null` for authentic
 - `colorway` (text, nullable)
+- `size_range` (text, nullable) — factory-produced size range, e.g. `"US7 - US13"`, `"EU36 - EU45"`, `"S - XXL"` (informational, not inventory stock)
 - `price_cents` (integer, not null)
 - `currency` (text, default `'PHP'`)
 - `aliases` (text[], default `'{}'`) — search/matching keywords

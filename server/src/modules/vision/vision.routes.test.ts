@@ -23,6 +23,7 @@ const SAMPLE_PRODUCT: Product = {
   conditionType: "authentic",
   factoryName: "Alpha Factory",
   colorway: "Red/White",
+  sizeRange: "US7 - US13",
   priceCents: 12500,
   currency: "PHP",
   aliases: ["hoop pro"],
