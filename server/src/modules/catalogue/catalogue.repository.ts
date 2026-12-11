@@ -59,3 +59,49 @@ export async function findProductById(db: Db, id: string): Promise<ProductRow | 
     .limit(1);
   return row ?? null;
 }
+
+export async function findProductByNormalizedAlias(
+  db: Db,
+  normalizedAlias: string,
+): Promise<ProductRow | null> {
+  const [row] = await db
+    .select()
+    .from(products)
+    .where(
+      and(
+        eq(products.isAvailable, true),
+        sql`exists (
+          select 1
+          from unnest(${products.aliases}) as alias
+          where lower(regexp_replace(trim(alias), '\\s+', ' ', 'g')) = ${normalizedAlias}
+        )`,
+      ),
+    )
+    .orderBy(asc(products.id))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function findMostSimilarProduct(
+  db: Db,
+  queryText: string,
+  minScore: number,
+): Promise<{ row: ProductRow; score: number } | null> {
+  const scoreExpr = sql<number>`similarity(
+    trim(concat_ws(' ', ${products.name}, ${products.colorway})),
+    ${queryText}
+  )`;
+
+  const [match] = await db
+    .select({
+      product: products,
+      score: scoreExpr,
+    })
+    .from(products)
+    .where(and(eq(products.isAvailable, true), sql`${scoreExpr} >= ${minScore}`))
+    .orderBy(sql`${scoreExpr} desc`, asc(products.id))
+    .limit(1);
+
+  if (!match) return null;
+  return { row: match.product, score: Number(match.score) };
+}

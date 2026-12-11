@@ -1,11 +1,21 @@
 import type { Product, ProductListQuery, ProductListResponse } from "@reelkix/shared";
 import type { Db } from "../../shared/db/client.js";
 import type { ProductRow } from "../../shared/db/schema.js";
-import { findProductById, findProducts } from "./catalogue.repository.js";
+import {
+  findMostSimilarProduct,
+  findProductById,
+  findProductByNormalizedAlias,
+  findProducts,
+} from "./catalogue.repository.js";
 
 export interface CatalogueService {
   listProducts(query: ProductListQuery): Promise<ProductListResponse>;
   getProduct(id: string): Promise<Product | null>;
+  findByNormalizedAlias(normalizedAlias: string): Promise<Product | null>;
+  findMostSimilar(
+    queryText: string,
+    minScore: number,
+  ): Promise<{ product: Product; score: number } | null>;
 }
 
 function toPublicProduct(row: ProductRow): Product {
@@ -41,6 +51,14 @@ export function createCatalogueService(db: Db): CatalogueService {
     async getProduct(id) {
       const row = await findProductById(db, id);
       return row ? toPublicProduct(row) : null;
+    },
+    async findByNormalizedAlias(normalizedAlias) {
+      const row = await findProductByNormalizedAlias(db, normalizedAlias);
+      return row ? toPublicProduct(row) : null;
+    },
+    async findMostSimilar(queryText, minScore) {
+      const match = await findMostSimilarProduct(db, queryText, minScore);
+      return match ? { product: toPublicProduct(match.row), score: match.score } : null;
     },
   };
 }
