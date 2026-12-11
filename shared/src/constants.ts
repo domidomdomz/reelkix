@@ -9,6 +9,7 @@ export const PRODUCT_CATEGORIES = [
 export const CONDITION_TYPES = ["replica", "authentic"] as const;
 
 export const USER_ROLES = ["admin", "super_admin"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
 
 export const QUOTATION_STATUSES = [
   "PENDING_QUOTE",

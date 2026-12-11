@@ -1,12 +1,19 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import jwt from "@fastify/jwt";
 import fastifyStatic from "@fastify/static";
 import { sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Db } from "./shared/db/client.js";
 import { registerErrorHandler } from "./shared/middleware/error-handler.js";
+import type { AuthService } from "./modules/admin/auth.service.js";
+import {
+  registerAuthRoutes,
+  SESSION_COOKIE_NAME,
+} from "./modules/admin/auth.routes.js";
 import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 import type { QuotationsService } from "./modules/quotations/quotations.service.js";
@@ -20,6 +27,9 @@ export interface AppOptions {
   catalogue?: CatalogueService;
   quotations?: QuotationsService;
   vision?: VisionService;
+  auth?: AuthService;
+  jwtSecret?: string;
+  isProduction?: boolean;
   localUploadsDir?: string;
 }
 
@@ -41,8 +51,22 @@ export function buildApp(options: AppOptions): FastifyInstance {
   void app.register(helmet, {
     crossOriginResourcePolicy: { policy: "cross-origin" },
   });
-  void app.register(cors, { origin: options.corsOrigin });
+  void app.register(cors, {
+    origin: options.corsOrigin,
+    credentials: true,
+  });
   registerErrorHandler(app);
+
+  if (options.jwtSecret) {
+    void app.register(cookie);
+    void app.register(jwt, {
+      secret: options.jwtSecret,
+      cookie: {
+        cookieName: SESSION_COOKIE_NAME,
+        signed: false,
+      },
+    });
+  }
 
   app.get("/api/health", async () => ({ status: "ok" }));
 
@@ -69,6 +93,15 @@ export function buildApp(options: AppOptions): FastifyInstance {
 
   if (options.vision) {
     registerVisionRoutes(app, options.vision);
+  }
+
+  if (options.auth) {
+    if (!options.jwtSecret) {
+      throw new Error("jwtSecret is required when auth routes are enabled");
+    }
+    registerAuthRoutes(app, options.auth, {
+      isProduction: options.isProduction ?? process.env.NODE_ENV === "production",
+    });
   }
 
   if (options.localUploadsDir) {

@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
+import { createAuthService } from "./modules/admin/auth.service.js";
 import { createCatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { createQuotationsService } from "./modules/quotations/quotations.service.js";
 import { createProductMatcher } from "./modules/vision/product-matcher.service.js";
@@ -12,6 +13,7 @@ import {
 } from "./shared/storage/storage.factory.js";
 
 const { db, close } = createDb(config.DATABASE_URL);
+const auth = createAuthService(db);
 const catalogue = createCatalogueService(db);
 const quotations = createQuotationsService(db, catalogue);
 const storage = createStorageAdapter(config);
@@ -30,6 +32,9 @@ const app = buildApp({
   catalogue,
   quotations,
   vision,
+  auth,
+  jwtSecret: config.JWT_SECRET,
+  isProduction: config.NODE_ENV === "production",
   localUploadsDir:
     config.STORAGE_DRIVER === "local" ? DEFAULT_LOCAL_UPLOADS_DIR : undefined,
 });
