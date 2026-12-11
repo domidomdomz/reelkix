@@ -16,6 +16,7 @@ import {
 } from "./modules/admin/auth.routes.js";
 import type { AdminProductsService } from "./modules/admin/admin-products.service.js";
 import { registerAdminProductRoutes } from "./modules/admin/admin-products.routes.js";
+import { registerAdminQuotationRoutes } from "./modules/admin/admin-quotations.routes.js";
 import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 import type { QuotationsService } from "./modules/quotations/quotations.service.js";
@@ -92,6 +93,9 @@ export function buildApp(options: AppOptions): FastifyInstance {
 
   if (options.quotations) {
     registerQuotationRoutes(app, options.quotations);
+    if (options.jwtSecret) {
+      registerAdminQuotationRoutes(app, options.quotations);
+    }
   }
 
   if (options.vision) {

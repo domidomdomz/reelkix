@@ -96,6 +96,8 @@ describe("POST /api/vision/scan", () => {
       createFromProduct: vi.fn<QuotationsService["createFromProduct"]>(),
       createFromScan,
       getByCode: vi.fn<QuotationsService["getByCode"]>(),
+      listForAdmin: vi.fn<QuotationsService["listForAdmin"]>(),
+      updateManualQuote: vi.fn<QuotationsService["updateManualQuote"]>(),
     };
 
     const vision = createVisionService({

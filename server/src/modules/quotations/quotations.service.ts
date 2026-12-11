@@ -1,5 +1,9 @@
 import {
   visionResultSchema,
+  type AdminQuotationListQuery,
+  type AdminQuotationListResponse,
+  type ManualQuoteUpdateInput,
+  type QuotationAdmin,
   type QuotationPublic,
   type QuotationStatus,
   type VisionResult,
@@ -9,7 +13,10 @@ import type { CatalogueService } from "../catalogue/catalogue.service.js";
 import { generateQuotationCode } from "./code-generator.js";
 import {
   findQuotationByCode,
+  findQuotationById,
   insertQuotation,
+  listQuotations,
+  updateQuotationById,
   type NewQuotation,
   type QuotationRow,
 } from "./quotations.repository.js";
@@ -27,6 +34,12 @@ export interface QuotationsService {
   createFromProduct(productId: string): Promise<QuotationPublic | null>;
   createFromScan(input: CreateFromScanInput): Promise<QuotationPublic>;
   getByCode(code: string): Promise<QuotationPublic | null>;
+  listForAdmin(filters: AdminQuotationListQuery): Promise<AdminQuotationListResponse>;
+  updateManualQuote(
+    id: string,
+    input: ManualQuoteUpdateInput,
+    actorUserId: string,
+  ): Promise<QuotationAdmin | null>;
 }
 
 export interface QuotationsServiceOptions {
@@ -74,6 +87,17 @@ function toPublicQuotation(row: QuotationRow, now: Date): QuotationPublic {
     quotedPriceCents: row.quotedPriceCents,
     expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
+  };
+}
+
+function toAdminQuotation(row: QuotationRow, now: Date): QuotationAdmin {
+  return {
+    ...toPublicQuotation(row, now),
+    id: row.id,
+    matchedProductId: row.matchedProductId,
+    adminNotes: row.adminNotes,
+    quotedByUserId: row.quotedByUserId,
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -161,6 +185,62 @@ export function createQuotationsService(
       const row = await findQuotationByCode(db, code);
       if (!row) return null;
       return toPublicQuotation(row, now());
+    },
+
+    async listForAdmin(filters) {
+      const currentTime = now();
+      const { rows, total } = await listQuotations(db, {
+        status: filters.status,
+        limit: filters.limit,
+        offset: filters.offset,
+      });
+      return {
+        items: rows.map((row) => toAdminQuotation(row, currentTime)),
+        total,
+      };
+    },
+
+    async updateManualQuote(id, input, actorUserId) {
+      const existing = await findQuotationById(db, id);
+      if (!existing) return null;
+
+      const currentTime = now();
+      const nextStatus: QuotationStatus =
+        input.status ??
+        (input.quotedPriceCents !== undefined && input.quotedPriceCents !== null
+          ? "QUOTED"
+          : existing.status);
+
+      let nextExpiresAt = existing.expiresAt;
+      if (nextStatus === "QUOTED") {
+        nextExpiresAt = new Date(currentTime.getTime() + QUOTE_TTL_MS);
+      } else if (nextStatus === "UNAVAILABLE") {
+        nextExpiresAt = null;
+      }
+
+      const updated = await updateQuotationById(db, id, {
+        status: nextStatus,
+        quotedModelName:
+          input.quotedModelName !== undefined
+            ? input.quotedModelName
+            : existing.quotedModelName,
+        quotedFactoryName:
+          input.quotedFactoryName !== undefined
+            ? input.quotedFactoryName
+            : existing.quotedFactoryName,
+        quotedPriceCents:
+          input.quotedPriceCents !== undefined
+            ? input.quotedPriceCents
+            : existing.quotedPriceCents,
+        adminNotes:
+          input.adminNotes !== undefined ? input.adminNotes : existing.adminNotes,
+        quotedByUserId: actorUserId,
+        expiresAt: nextExpiresAt,
+        updatedAt: currentTime,
+      });
+
+      if (!updated) return null;
+      return toAdminQuotation(updated, currentTime);
     },
   };
 }

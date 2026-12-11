@@ -103,6 +103,8 @@ describe("Quotation routes & scan integration", () => {
       createFromProduct,
       createFromScan,
       getByCode,
+      listForAdmin: vi.fn<QuotationsService["listForAdmin"]>(),
+      updateManualQuote: vi.fn<QuotationsService["updateManualQuote"]>(),
     };
 
     const uploadImage = vi.fn<StorageAdapter["uploadImage"]>().mockResolvedValue({

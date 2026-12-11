@@ -35,3 +35,33 @@ export const createQuotationFromProductSchema = z.object({
   productId: z.string().uuid(),
 });
 export type CreateQuotationFromProductInput = z.infer<typeof createQuotationFromProductSchema>;
+
+export const adminQuotationListQuerySchema = z.object({
+  status: quotationStatusSchema.optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type AdminQuotationListQuery = z.infer<typeof adminQuotationListQuerySchema>;
+
+export const adminQuotationListResponseSchema = z.object({
+  items: z.array(quotationAdminSchema),
+  total: z.number().int().nonnegative(),
+});
+export type AdminQuotationListResponse = z.infer<typeof adminQuotationListResponseSchema>;
+
+export const manualQuoteUpdateSchema = z
+  .object({
+    quotedModelName: z.string().trim().min(1).max(200).nullable().optional(),
+    quotedFactoryName: z.string().trim().min(1).max(200).nullable().optional(),
+    quotedPriceCents: z.number().int().nonnegative().nullable().optional(),
+    adminNotes: z.string().trim().max(2000).nullable().optional(),
+    status: z.enum(["QUOTED", "UNAVAILABLE"]).optional(),
+  })
+  .refine(
+    (data) => !(data.status === "QUOTED" && data.quotedPriceCents === null),
+    {
+      message: "quotedPriceCents cannot be null when status is QUOTED",
+      path: ["quotedPriceCents"],
+    },
+  );
+export type ManualQuoteUpdateInput = z.infer<typeof manualQuoteUpdateSchema>;
