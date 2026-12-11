@@ -34,6 +34,7 @@ export interface QuotationsService {
   createFromProduct(productId: string): Promise<QuotationPublic | null>;
   createFromScan(input: CreateFromScanInput): Promise<QuotationPublic>;
   getByCode(code: string): Promise<QuotationPublic | null>;
+  requestManualQuote(code: string): Promise<QuotationPublic | null>;
   getForAdminById(id: string): Promise<QuotationAdmin | null>;
   listForAdmin(filters: AdminQuotationListQuery): Promise<AdminQuotationListResponse>;
   updateManualQuote(
@@ -41,7 +42,16 @@ export interface QuotationsService {
     input: ManualQuoteUpdateInput,
     actorUserId: string,
   ): Promise<QuotationAdmin | null>;
-  linkMatchedProduct(id: string, productId: string): Promise<QuotationAdmin | null>;
+  linkMatchedProduct(
+    id: string,
+    product: {
+      id: string;
+      name: string;
+      factoryName: string | null;
+      priceCents: number;
+    },
+    actorUserId: string,
+  ): Promise<QuotationAdmin | null>;
 }
 
 export interface QuotationsServiceOptions {
@@ -169,7 +179,7 @@ export function createQuotationsService(
             expiresAt: new Date(currentTime.getTime() + QUOTE_TTL_MS),
           })
         : await insertWithRetry({
-            status: "PENDING_QUOTE",
+            status: "SCANNED",
             source: "AI_SCAN",
             customerImageUrl: input.customerImageUrl,
             aiResult: input.aiResult,
@@ -187,6 +197,23 @@ export function createQuotationsService(
       const row = await findQuotationByCode(db, code);
       if (!row) return null;
       return toPublicQuotation(row, now());
+    },
+
+    async requestManualQuote(code) {
+      const existing = await findQuotationByCode(db, code);
+      if (!existing) return null;
+
+      const currentTime = now();
+      if (existing.status !== "SCANNED") {
+        return toPublicQuotation(existing, currentTime);
+      }
+
+      const updated = await updateQuotationById(db, existing.id, {
+        status: "PENDING_QUOTE",
+        updatedAt: currentTime,
+      });
+      if (!updated) return null;
+      return toPublicQuotation(updated, currentTime);
     },
 
     async getForAdminById(id) {
@@ -251,10 +278,25 @@ export function createQuotationsService(
       return toAdminQuotation(updated, currentTime);
     },
 
-    async linkMatchedProduct(id, productId) {
+    async linkMatchedProduct(id, product, actorUserId) {
+      const existing = await findQuotationById(db, id);
+      if (!existing) return null;
+
       const currentTime = now();
+      const shouldQuote =
+        existing.status === "PENDING_QUOTE" || existing.status === "SCANNED";
       const updated = await updateQuotationById(db, id, {
-        matchedProductId: productId,
+        matchedProductId: product.id,
+        ...(shouldQuote
+          ? {
+              status: "QUOTED",
+              quotedModelName: existing.quotedModelName ?? product.name,
+              quotedFactoryName: existing.quotedFactoryName ?? product.factoryName,
+              quotedPriceCents: existing.quotedPriceCents ?? product.priceCents,
+              quotedByUserId: actorUserId,
+              expiresAt: new Date(currentTime.getTime() + QUOTE_TTL_MS),
+            }
+          : {}),
         updatedAt: currentTime,
       });
       if (!updated) return null;

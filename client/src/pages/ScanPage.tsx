@@ -1,8 +1,8 @@
 import type { ConfidenceLevel, ScanResponse } from "@reelkix/shared";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useCamera } from "../hooks/useCamera";
-import { scanImage } from "../lib/api";
+import { requestManualQuotation, scanImage } from "../lib/api";
 import { compressImage } from "../lib/image-compress";
 
 type ScanState =
@@ -18,6 +18,7 @@ const CONFIDENCE_STYLES: Record<ConfidenceLevel, string> = {
 };
 
 export function ScanPage() {
+  const navigate = useNavigate();
   const camera = useCamera("environment");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -25,6 +26,7 @@ export function ScanPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [selectedBlob, setSelectedBlob] = useState<Blob | null>(null);
   const [scanState, setScanState] = useState<ScanState>({ status: "idle" });
+  const [requestingQuote, setRequestingQuote] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -299,12 +301,33 @@ export function ScanPage() {
                     : "Get a shareable quotation code and QR code for a manual quote from reelkix."}
                 </p>
               </div>
-              <Link
-                to={`/q/${encodeURIComponent(scanState.data.quotation.code)}`}
-                className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
-              >
-                Get Quotation
-              </Link>
+              {scanState.data.quotation.status === "SCANNED" ? (
+                <button
+                  type="button"
+                  disabled={requestingQuote}
+                  onClick={async () => {
+                    setRequestingQuote(true);
+                    try {
+                      await requestManualQuotation(scanState.data.quotation.code);
+                      navigate(
+                        `/q/${encodeURIComponent(scanState.data.quotation.code)}`,
+                      );
+                    } finally {
+                      setRequestingQuote(false);
+                    }
+                  }}
+                  className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {requestingQuote ? "Requesting…" : "Get Quotation"}
+                </button>
+              ) : (
+                <Link
+                  to={`/q/${encodeURIComponent(scanState.data.quotation.code)}`}
+                  className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
+                >
+                  Get Quotation
+                </Link>
+              )}
             </div>
           </div>
         </div>

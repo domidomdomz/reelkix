@@ -70,14 +70,27 @@ export async function findProductByNormalizedAlias(
     .where(
       and(
         eq(products.isAvailable, true),
-        sql`exists (
-          select 1
-          from unnest(${products.aliases}) as alias
-          where lower(regexp_replace(trim(alias), '\\s+', ' ', 'g')) = ${normalizedAlias}
-        )`,
+        or(
+          sql`lower(regexp_replace(trim(${products.name}), '\\s+', ' ', 'g')) = ${normalizedAlias}`,
+          sql`lower(regexp_replace(trim(concat_ws(' ', ${products.brand}, ${products.name})), '\\s+', ' ', 'g')) = ${normalizedAlias}`,
+          sql`lower(regexp_replace(trim(concat_ws(' ', ${products.name}, ${products.colorway})), '\\s+', ' ', 'g')) = ${normalizedAlias}`,
+          sql`lower(regexp_replace(trim(concat_ws(' ', ${products.brand}, ${products.name}, ${products.colorway})), '\\s+', ' ', 'g')) = ${normalizedAlias}`,
+          sql`exists (
+            select 1
+            from unnest(${products.aliases}) as alias
+            where lower(regexp_replace(trim(alias), '\\s+', ' ', 'g')) = ${normalizedAlias}
+          )`,
+        ),
       ),
     )
-    .orderBy(asc(products.id))
+    .orderBy(
+      sql`case when exists (
+        select 1
+        from unnest(${products.aliases}) as alias
+        where lower(regexp_replace(trim(alias), '\\s+', ' ', 'g')) = ${normalizedAlias}
+      ) then 0 else 1 end`,
+      asc(products.id),
+    )
     .limit(1);
   return row ?? null;
 }
@@ -87,9 +100,9 @@ export async function findMostSimilarProduct(
   queryText: string,
   minScore: number,
 ): Promise<{ row: ProductRow; score: number } | null> {
-  const scoreExpr = sql<number>`similarity(
-    trim(concat_ws(' ', ${products.name}, ${products.colorway})),
-    ${queryText}
+  const scoreExpr = sql<number>`greatest(
+    similarity(trim(concat_ws(' ', ${products.name}, ${products.colorway})), ${queryText}),
+    similarity(trim(concat_ws(' ', ${products.brand}, ${products.name}, ${products.colorway})), ${queryText})
   )`;
 
   const [match] = await db

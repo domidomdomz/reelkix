@@ -190,7 +190,9 @@ export function AdminQuotationsPage() {
       }
 
       setQuotations((prev) =>
-        prev.map((item) => (item.id === updatedQuotation.id ? updatedQuotation : item)),
+        statusFilter === "ALL" || updatedQuotation.status === statusFilter
+          ? prev.map((item) => (item.id === updatedQuotation.id ? updatedQuotation : item))
+          : prev.filter((item) => item.id !== updatedQuotation.id),
       );
       closeProductCreator();
       setFeedback({
@@ -300,7 +302,11 @@ export function AdminQuotationsPage() {
                   : "text-neutral-700 hover:bg-neutral-100"
               }`}
             >
-              {option === "ALL" ? "All" : option.replace("_", " ")}
+              {option === "ALL"
+                ? "All"
+                : option === "SCANNED"
+                  ? "Scanned Only"
+                  : option.replace("_", " ")}
             </button>
           ))}
         </div>

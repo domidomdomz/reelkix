@@ -151,7 +151,15 @@ describe("admin quotation queue and manual quoting routes", () => {
       matchedProductId: null,
     });
     createdQuotationCodes.push(pending.code);
-    expect(pending.status).toBe("PENDING_QUOTE");
+    expect(pending.status).toBe("SCANNED");
+
+    // 0. Customer clicks "Get Quotation" -> transitions SCANNED to PENDING_QUOTE
+    const requestRes = await app.inject({
+      method: "POST",
+      url: `/api/quotations/${pending.code}/request`,
+    });
+    expect(requestRes.statusCode).toBe(200);
+    expect(requestRes.json<QuotationPublic>().status).toBe("PENDING_QUOTE");
 
     // 1. Appears in PENDING_QUOTE queue
     const listRes = await app.inject({
@@ -221,6 +229,7 @@ describe("admin quotation queue and manual quoting routes", () => {
       matchedProductId: null,
     });
     createdQuotationCodes.push(pending.code);
+    await quotationsService.requestManualQuote(pending.code);
 
     const listRes = await app.inject({
       method: "GET",
@@ -273,6 +282,7 @@ describe("admin quotation queue and manual quoting routes", () => {
       matchedProductId: null,
     });
     createdQuotationCodes.push(pending.code);
+    await quotationsService.requestManualQuote(pending.code);
 
     const listRes = await app.inject({
       method: "GET",
@@ -350,6 +360,7 @@ describe("admin quotation queue and manual quoting routes", () => {
       matchedProductId: null,
     });
     createdQuotationCodes.push(pending.code);
+    await quotationsService.requestManualQuote(pending.code);
 
     const listRes = await app.inject({
       method: "GET",
@@ -411,6 +422,7 @@ describe("admin quotation queue and manual quoting routes", () => {
       matchedProductId: null,
     });
     createdQuotationCodes.push(pending.code);
+    await quotationsService.requestManualQuote(pending.code);
 
     const listRes = await app.inject({
       method: "GET",

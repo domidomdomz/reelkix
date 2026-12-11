@@ -1,0 +1,1 @@
+ALTER TYPE "public"."quotation_status" ADD VALUE 'SCANNED' BEFORE 'PENDING_QUOTE';

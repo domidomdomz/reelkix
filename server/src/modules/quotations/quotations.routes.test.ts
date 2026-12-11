@@ -103,6 +103,7 @@ describe("Quotation routes & scan integration", () => {
       createFromProduct,
       createFromScan,
       getByCode,
+      requestManualQuote: vi.fn<QuotationsService["requestManualQuote"]>(),
       getForAdminById: vi.fn<QuotationsService["getForAdminById"]>(),
       listForAdmin: vi.fn<QuotationsService["listForAdmin"]>(),
       updateManualQuote: vi.fn<QuotationsService["updateManualQuote"]>(),

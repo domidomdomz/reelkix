@@ -32,4 +32,15 @@ export function registerQuotationRoutes(
     }
     return quotation;
   });
+
+  app.post("/api/quotations/:code/request", async (request, reply) => {
+    const { code } = codeParamsSchema.parse(request.params);
+    const quotation = await service.requestManualQuote(code);
+    if (!quotation) {
+      return reply
+        .status(404)
+        .send({ error: "NOT_FOUND", message: "Quotation not found" });
+    }
+    return quotation;
+  });
 }

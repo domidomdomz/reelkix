@@ -29,13 +29,22 @@ export function createProductMatcher(
   return {
     async match(result) {
       const aliasCandidates: string[] = [];
+      const addCandidate = (raw: string | null | undefined) => {
+        if (!raw) return;
+        const normalized = normalizeAlias(raw);
+        if (normalized && !aliasCandidates.includes(normalized)) {
+          aliasCandidates.push(normalized);
+        }
+      };
+
       if (result.colorway) {
-        const combined = normalizeAlias(`${result.modelName} ${result.colorway}`);
-        if (combined) aliasCandidates.push(combined);
+        addCandidate(`${result.modelName} ${result.colorway}`);
+        addCandidate(`${result.brand} ${result.modelName} ${result.colorway}`);
       }
-      const normalizedModel = normalizeAlias(result.modelName);
-      if (normalizedModel && !aliasCandidates.includes(normalizedModel)) {
-        aliasCandidates.push(normalizedModel);
+      addCandidate(result.modelName);
+      addCandidate(`${result.brand} ${result.modelName}`);
+      for (const candidate of result.topCandidates) {
+        addCandidate(candidate);
       }
 
       for (const candidate of aliasCandidates) {
@@ -45,7 +54,10 @@ export function createProductMatcher(
         }
       }
 
-      const queryText = [result.modelName, result.colorway].filter(Boolean).join(" ").trim();
+      const queryText = [result.brand, result.modelName, result.colorway]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
       if (!queryText) {
         return null;
       }

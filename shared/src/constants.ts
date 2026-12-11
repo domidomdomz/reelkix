@@ -12,6 +12,7 @@ export const USER_ROLES = ["admin", "super_admin"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const QUOTATION_STATUSES = [
+  "SCANNED",
   "PENDING_QUOTE",
   "QUOTED",
   "UNAVAILABLE",

@@ -1,6 +1,10 @@
 import type { QuotationStatus } from "@reelkix/shared";
 
 const STATUS_CONFIG: Record<QuotationStatus, { label: string; className: string }> = {
+  SCANNED: {
+    label: "Scanned Only",
+    className: "bg-sky-100 text-sky-800",
+  },
   QUOTED: {
     label: "Quoted",
     className: "bg-emerald-100 text-emerald-800",

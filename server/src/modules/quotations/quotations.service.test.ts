@@ -103,14 +103,14 @@ describe("quotations service", () => {
     expect(created.expiresAt).not.toBeNull();
   });
 
-  it("creates a PENDING_QUOTE quotation from an unmatched AI scan", async () => {
+  it("creates a SCANNED quotation from an unmatched AI scan and transitions to PENDING_QUOTE on request", async () => {
     const created = await service.createFromScan({
       customerImageUrl: "https://example.com/unknown.jpg",
       aiResult: SAMPLE_AI_RESULT,
       matchedProductId: null,
     });
 
-    expect(created.status).toBe("PENDING_QUOTE");
+    expect(created.status).toBe("SCANNED");
     expect(created.source).toBe("AI_SCAN");
     expect(created.customerImageUrl).toBe("https://example.com/unknown.jpg");
     expect(created.aiResult).toEqual(SAMPLE_AI_RESULT);
@@ -118,6 +118,9 @@ describe("quotations service", () => {
     expect(created.quotedFactoryName).toBeNull();
     expect(created.quotedPriceCents).toBeNull();
     expect(created.expiresAt).toBeNull();
+
+    const requested = await service.requestManualQuote(created.code);
+    expect(requested?.status).toBe("PENDING_QUOTE");
   });
 
   it("returns EXPIRED from getByCode when expiresAt is in the past", async () => {

@@ -65,6 +65,7 @@ export function registerAdminQuotationRoutes(
       async (request, reply) => {
         const { id } = quotationIdParamsSchema.parse(request.params);
         const input = createProductFromQuotationSchema.parse(request.body ?? {});
+        const { sub: actorUserId } = actorUserSchema.parse(request.user);
 
         const quotation = await quotationsService.getForAdminById(id);
         if (!quotation) {
@@ -115,8 +116,11 @@ export function registerAdminQuotationRoutes(
 
         const product = await adminProductsService.createProduct(productInput);
         const updatedQuotation = input.linkQuotation
-          ? ((await quotationsService.linkMatchedProduct(quotation.id, product.id)) ??
-            quotation)
+          ? ((await quotationsService.linkMatchedProduct(
+              quotation.id,
+              product,
+              actorUserId,
+            )) ?? quotation)
           : quotation;
 
         return reply.status(201).send({

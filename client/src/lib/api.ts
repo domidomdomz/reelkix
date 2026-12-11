@@ -112,3 +112,17 @@ export async function fetchQuotation(
   const body = await getJson(`/api/quotations/${encodeURIComponent(code)}`, signal);
   return body === null ? null : quotationPublicSchema.parse(body);
 }
+
+export async function requestManualQuotation(code: string): Promise<QuotationPublic> {
+  const response = await fetch(
+    `${baseUrl}/api/quotations/${encodeURIComponent(code)}/request`,
+    { method: "POST" },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Request failed (${response.status})`);
+  }
+
+  const body: unknown = await response.json();
+  return quotationPublicSchema.parse(body);
+}
