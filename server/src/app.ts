@@ -14,6 +14,8 @@ import {
   registerAuthRoutes,
   SESSION_COOKIE_NAME,
 } from "./modules/admin/auth.routes.js";
+import type { AdminProductsService } from "./modules/admin/admin-products.service.js";
+import { registerAdminProductRoutes } from "./modules/admin/admin-products.routes.js";
 import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
 import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 import type { QuotationsService } from "./modules/quotations/quotations.service.js";
@@ -28,6 +30,7 @@ export interface AppOptions {
   quotations?: QuotationsService;
   vision?: VisionService;
   auth?: AuthService;
+  adminProducts?: AdminProductsService;
   jwtSecret?: string;
   isProduction?: boolean;
   localUploadsDir?: string;
@@ -102,6 +105,13 @@ export function buildApp(options: AppOptions): FastifyInstance {
     registerAuthRoutes(app, options.auth, {
       isProduction: options.isProduction ?? process.env.NODE_ENV === "production",
     });
+  }
+
+  if (options.adminProducts) {
+    if (!options.jwtSecret) {
+      throw new Error("jwtSecret is required when admin product routes are enabled");
+    }
+    registerAdminProductRoutes(app, options.adminProducts);
   }
 
   if (options.localUploadsDir) {
