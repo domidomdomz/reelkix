@@ -1,10 +1,16 @@
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import { sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
+import type { Db } from "./shared/db/client.js";
 import { registerErrorHandler } from "./shared/middleware/error-handler.js";
+import type { CatalogueService } from "./modules/catalogue/catalogue.service.js";
+import { registerCatalogueRoutes } from "./modules/catalogue/catalogue.routes.js";
 
 export interface AppOptions {
   corsOrigin: string;
+  db?: Db;
+  catalogue?: CatalogueService;
 }
 
 export function buildApp(options: AppOptions): FastifyInstance {
@@ -27,6 +33,23 @@ export function buildApp(options: AppOptions): FastifyInstance {
   registerErrorHandler(app);
 
   app.get("/api/health", async () => ({ status: "ok" }));
+
+  if (options.db) {
+    const db = options.db;
+    app.get("/api/health/ready", async (_request, reply) => {
+      try {
+        await db.execute(sql`select 1`);
+        return { status: "ok", db: "ok" };
+      } catch (error) {
+        app.log.error(error, "Database readiness check failed");
+        return reply.status(503).send({ status: "error", db: "unreachable" });
+      }
+    });
+  }
+
+  if (options.catalogue) {
+    registerCatalogueRoutes(app, options.catalogue);
+  }
 
   return app;
 }

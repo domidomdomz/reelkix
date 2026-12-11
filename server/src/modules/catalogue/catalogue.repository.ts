@@ -1,0 +1,60 @@
+import { and, asc, count, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import type { ProductListQuery } from "@reelkix/shared";
+import type { Db } from "../../shared/db/client.js";
+import { products, type ProductRow } from "../../shared/db/schema.js";
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+export function buildProductFilters(query: ProductListQuery): SQL[] {
+  const filters: SQL[] = [eq(products.isAvailable, true)];
+
+  if (query.q) {
+    const pattern = `%${escapeLike(query.q)}%`;
+    const searchCondition = or(
+      ilike(products.name, pattern),
+      ilike(products.brand, pattern),
+      ilike(products.colorway, pattern),
+      sql`array_to_string(${products.aliases}, ' ') ilike ${pattern}`,
+    );
+    if (searchCondition) filters.push(searchCondition);
+  }
+  if (query.category) filters.push(eq(products.category, query.category));
+  if (query.conditionType) filters.push(eq(products.conditionType, query.conditionType));
+  if (query.brand) filters.push(sql`lower(${products.brand}) = lower(${query.brand})`);
+  if (query.minPriceCents !== undefined) filters.push(gte(products.priceCents, query.minPriceCents));
+  if (query.maxPriceCents !== undefined) filters.push(lte(products.priceCents, query.maxPriceCents));
+
+  return filters;
+}
+
+export async function findProducts(
+  db: Db,
+  query: ProductListQuery,
+): Promise<{ items: ProductRow[]; total: number }> {
+  const where = and(...buildProductFilters(query));
+  const offset = (query.page - 1) * query.limit;
+
+  const [items, totals] = await Promise.all([
+    db
+      .select()
+      .from(products)
+      .where(where)
+      .orderBy(asc(products.brand), asc(products.name), asc(products.id))
+      .limit(query.limit)
+      .offset(offset),
+    db.select({ total: count() }).from(products).where(where),
+  ]);
+
+  return { items, total: totals[0]?.total ?? 0 };
+}
+
+export async function findProductById(db: Db, id: string): Promise<ProductRow | null> {
+  const [row] = await db
+    .select()
+    .from(products)
+    .where(and(eq(products.id, id), eq(products.isAvailable, true)))
+    .limit(1);
+  return row ?? null;
+}
