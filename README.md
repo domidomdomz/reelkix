@@ -158,14 +158,53 @@ This builds `@reelkix/shared` and starts both the Fastify API server (`:3000`) a
 
 > Add mobile and desktop screenshots under `docs/screenshots/` (e.g., `catalogue.png`, `scan.png`, `quotation.png`, `admin.png`) once captured from your local or deployed environment.
 
-## Deployment Notes
+## Deployment (Free-Tier Stack)
 
-reelkix is designed to run cleanly on free-tier hosting:
+reelkix is configured to deploy on free-tier platforms with zero paid infrastructure:
 
-- **Frontend (`client/`):** Vercel or Cloudflare Pages (SPA rewrite to `/index.html`, `VITE_API_URL` pointing to the API origin).
-- **Backend (`server/`):** Render or Koyeb (`DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN`, and `STORAGE_DRIVER=r2` / S3-compatible credentials).
-- **Database & Storage:** Neon or Supabase PostgreSQL + Cloudflare R2 or Supabase Storage.
-- **Cold Starts:** On Render's free tier, the API service sleeps after inactivity and cold starts take approximately **15–30 seconds**.
+### 1. Database (Neon or Supabase PostgreSQL)
+1. Provision a free PostgreSQL database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy its connection string (`DATABASE_URL`).
+2. Run migrations and seed the generic catalogue against the hosted database:
+   ```bash
+   ```powershell
+   # PowerShell: set the variables for this session only, then clear them afterwards
+   $env:DATABASE_URL = "postgres://..."
+   npm run db:migrate -w server
+   $env:SEED_SUPER_ADMIN_EMAIL = "admin@example.com"
+   $env:SEED_SUPER_ADMIN_PASSWORD = "<strong-password>"
+   npm run db:seed -w server
+   Remove-Item Env:DATABASE_URL, Env:SEED_SUPER_ADMIN_EMAIL, Env:SEED_SUPER_ADMIN_PASSWORD
+   ```
+   Never write production values into `server/.env`; that file is for local development only.
+   ```
+
+### 2. Object Storage (Cloudflare R2 or Supabase Storage)
+1. Create a bucket (e.g., `reelkix-media`) on [Cloudflare R2](https://developers.cloudflare.com/r2/) (or an S3-compatible Supabase Storage bucket) and enable public read access via a custom domain or `r2.dev` URL.
+2. Collect `STORAGE_PUBLIC_BASE_URL`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET`.
+
+### 3. Backend API (`server/` on Render or Koyeb)
+- A Render Blueprint is provided at [`server/render.yaml`](server/render.yaml) (Node runtime, free plan, health check at `/api/health`).
+- Set the required environment variables on Render/Koyeb:
+  - `DATABASE_URL` — Hosted PostgreSQL connection string
+  - `JWT_SECRET` — Random 32+ character secret
+  - `CORS_ORIGIN` — Deployed client origin (e.g., `https://reelkix.vercel.app`)
+  - `VISION_PROVIDER=gemini` and `GEMINI_API_KEY` — Google Gemini API key
+  - `STORAGE_DRIVER=r2`, `STORAGE_PUBLIC_BASE_URL`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
+  - `SENTRY_DSN` *(optional)* — Sentry Node DSN for backend error tracking
+- After deployment, verify `GET https://<api-host>/api/health` and `GET https://<api-host>/api/health/ready` both return `200 OK`.
+
+> **Cold Starts:** On Render's free tier, the API service sleeps after 15 minutes of inactivity and cold starts take approximately **15–30 seconds**.
+
+### 4. Frontend (`client/` on Vercel or Cloudflare Pages)
+- A Vercel configuration with SPA rewrite to `/index.html` is provided at [`client/vercel.json`](client/vercel.json). Set the Vercel project **Root Directory** to `client`.
+- Configure environment variables:
+  - `VITE_API_URL` — Deployed API origin (e.g., `https://reelkix-api.onrender.com`)
+  - `VITE_SENTRY_DSN` *(optional)* — Sentry React DSN for frontend error tracking
+  - `VITE_FB_URL`, `VITE_IG_URL`, `VITE_TIKTOK_URL` — Shop social media links
+
+### 5. Free-Tier Monitoring
+- **Error Tracking:** `@sentry/node` (server) and `@sentry/react` (client) initialize automatically when `SENTRY_DSN` / `VITE_SENTRY_DSN` are set.
+- **Uptime Checks:** Configure [UptimeRobot](https://uptimerobot.com) or [Better Stack](https://betterstack.com) to ping `GET https://<api-host>/api/health` every 5 minutes.
 
 ## Verification & CI
 

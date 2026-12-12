@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/node";
 import type { FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 
@@ -21,6 +22,9 @@ export function registerErrorHandler(app: FastifyInstance): void {
     const statusCode = statusOf(error);
     if (statusCode >= 500) {
       app.log.error(error);
+      if (Sentry.isInitialized()) {
+        Sentry.captureException(error);
+      }
       return reply.status(500).send({ error: "INTERNAL_ERROR", message: "Something went wrong" });
     }
     const message = error instanceof Error ? error.message : "Request failed";

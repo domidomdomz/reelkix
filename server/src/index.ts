@@ -1,5 +1,13 @@
+import * as Sentry from "@sentry/node";
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
+
+if (config.SENTRY_DSN) {
+  Sentry.init({
+    dsn: config.SENTRY_DSN,
+    environment: config.NODE_ENV,
+  });
+}
 import { createAdminProductsService } from "./modules/admin/admin-products.service.js";
 import { createAdminUsersService } from "./modules/admin/admin-users.service.js";
 import { createAuthService } from "./modules/admin/auth.service.js";

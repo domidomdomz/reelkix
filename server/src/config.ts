@@ -19,6 +19,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().min(1).optional(),
   GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  SENTRY_DSN: z.string().url().optional(),
 });
 
 export const config = envSchema.parse(process.env);
