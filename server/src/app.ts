@@ -42,6 +42,9 @@ export interface AppOptions {
 
 export function buildApp(options: AppOptions): FastifyInstance {
   const app = Fastify({
+    // Production traffic reaches the API through the Vercel rewrite, so request.ip
+    // must come from X-Forwarded-For for per-client rate limiting to work.
+    trustProxy: options.isProduction ?? false,
     logger:
       process.env.NODE_ENV === "test"
         ? false

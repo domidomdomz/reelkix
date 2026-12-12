@@ -196,9 +196,10 @@ reelkix is configured to deploy on free-tier platforms with zero paid infrastruc
 > **Cold Starts:** On Render's free tier, the API service sleeps after 15 minutes of inactivity and cold starts take approximately **15–30 seconds**.
 
 ### 4. Frontend (`client/` on Vercel or Cloudflare Pages)
-- A Vercel configuration with SPA rewrite to `/index.html` is provided at [`client/vercel.json`](client/vercel.json). Set the Vercel project **Root Directory** to `client`.
+- [`client/vercel.json`](client/vercel.json) rewrites `/api/*` to the Render API, then falls back to `/index.html` for SPA routes. Set the Vercel project **Root Directory** to `client`.
+- **Same-origin API:** the browser talks only to the Vercel domain. This keeps the admin `SameSite=Lax` session cookie first-party. If the Render service name differs from `reelkix-api`, update the `destination` in `client/vercel.json`.
+- Leave `VITE_API_URL` **unset** in Vercel. The rewrite handles API routing in production.
 - Configure environment variables:
-  - `VITE_API_URL` — Deployed API origin (e.g., `https://reelkix-api.onrender.com`)
   - `VITE_SENTRY_DSN` *(optional)* — Sentry React DSN for frontend error tracking
   - `VITE_FB_URL`, `VITE_IG_URL`, `VITE_TIKTOK_URL` — Shop social media links
 
