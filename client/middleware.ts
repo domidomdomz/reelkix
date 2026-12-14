@@ -4,9 +4,9 @@ import {
   renderHomepageMarkdown,
   renderNotFoundHtml,
   renderNotFoundMarkdown,
-} from "./src/lib/agent-negotiation";
+} from "./src/lib/agent-negotiation.js";
 
-export default function middleware(request: Request): Response | undefined {
+function handleRequest(request: Request): Response | undefined {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return undefined;
   }
@@ -76,4 +76,18 @@ export default function middleware(request: Request): Response | undefined {
   }
 
   return undefined;
+}
+
+/**
+ * Routing Middleware entry point. Fails open: if negotiation logic throws for
+ * any reason, the request falls through to the SPA rewrite instead of surfacing
+ * a MIDDLEWARE_INVOCATION_FAILED 500 to visitors.
+ */
+export default function middleware(request: Request): Response | undefined {
+  try {
+    return handleRequest(request);
+  } catch (error) {
+    console.error("client middleware failed; passing request through", error);
+    return undefined;
+  }
 }
