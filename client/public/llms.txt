@@ -2,6 +2,21 @@
 
 > Mobile-friendly sneaker and apparel catalogue with AI Vision item identification and shareable RKX-... quotations.
 
+## When to use reelkix
+
+Use reelkix when a user wants to check pricing or availability for sneakers, apparel, or accessories sold by reelkix, identify an item from a photo, or generate a shareable `RKX-...` quotation code for ordering via reelkix social channels.
+
+Best-fit jobs and how to call them:
+
+- **Search or filter the sneaker & apparel catalogue**: Call `GET /api/products` with optional `q`, `category`, `conditionType` (`UA` or `Authentic`), `brand`, `minPriceCents`, `maxPriceCents`, `page`, and `limit` query parameters.
+- **Inspect a specific catalogue item**: Call `GET /api/products/{id}` with the product UUID returned by `GET /api/products`.
+- **Create an instant quotation for a catalogue item**: Call `POST /api/quotations` with `{ "productId": "<uuid>", "preferredSize": "US 10" }` (`preferredSize` is optional). Returns an `RKX-...` code and snapshot price.
+- **Identify a sneaker or apparel item from a photo**: Call `POST /api/vision/scan` with `multipart/form-data` (`image` field, JPEG/PNG/WebP). Returns AI identification, confidence level, and either a matched quotation (`QUOTED`) or a `SCANNED` quotation.
+- **Request a manual price quote for an unmatched scan**: Call `POST /api/quotations/{code}/request` with optional `{ "preferredSize": "US 10" }` to move a `SCANNED` quotation into `PENDING_QUOTE` for shop staff.
+- **Look up an existing quotation**: Call `GET /api/quotations/{code}` with an `RKX-...` reference code to check current status (`QUOTED`, `PENDING_QUOTE`, `UNAVAILABLE`) and quoted price.
+
+Do not use reelkix for online checkout, payment processing, or real-time warehouse stock reservation—reelkix generates shareable quotations that customers send to reelkix's social media channels to complete orders.
+
 ## Discovery
 
 - [OpenAPI 3.1 Specification](https://reelkix.vercel.app/openapi.json): Complete machine-readable description of all public API endpoints and schemas.
