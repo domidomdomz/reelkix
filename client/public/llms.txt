@@ -1,0 +1,24 @@
+# reelkix
+
+> Mobile-friendly sneaker and apparel catalogue with AI Vision item identification and shareable RKX-... quotations.
+
+## Discovery
+
+- [OpenAPI 3.1 Specification](https://reelkix.vercel.app/openapi.json): Complete machine-readable description of all public API endpoints and schemas.
+- [API Catalog](https://reelkix.vercel.app/.well-known/api-catalog): RFC 9727 linkset pointing to the OpenAPI specification and documentation.
+
+## Web Pages
+
+- [Catalogue](https://reelkix.vercel.app/): Browse and filter sneakers and apparel. Supports `Accept: text/markdown`.
+- [AI Vision Scan](https://reelkix.vercel.app/scan): Upload or capture a photo to identify an item and receive a shareable quotation.
+
+## Public API Endpoints
+
+- `GET /api/health` — Service liveness check.
+- `GET /api/health/ready` — Database readiness check.
+- `GET /api/products` — Paginated, filterable sneaker and apparel catalogue.
+- `GET /api/products/{id}` — Retrieve a single product by UUID.
+- `POST /api/quotations` — Create a shareable quotation from a catalogue product.
+- `GET /api/quotations/{code}` — Look up a quotation by its `RKX-...` code.
+- `POST /api/quotations/{code}/request` — Request a manual quote for a scanned item.
+- `POST /api/vision/scan` — Upload a JPEG, PNG, or WebP photo (`multipart/form-data`, field `image`) for AI identification.

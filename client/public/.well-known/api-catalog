@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://reelkix.vercel.app/api",
+      "service-desc": [
+        {
+          "href": "https://reelkix.vercel.app/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://reelkix.vercel.app/llms.txt",
+          "type": "text/markdown"
+        }
+      ]
+    }
+  ]
+}

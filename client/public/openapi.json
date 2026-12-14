@@ -1,0 +1,865 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "reelkix Public API",
+    "version": "1.0.0",
+    "summary": "Sneaker & apparel catalogue, AI Vision item identification, and shareable quotations API.",
+    "description": "Public HTTP API for reelkix, a sneaker and apparel shop. Supports browsing and filtering the product catalogue, identifying items from uploaded photos via AI Vision, and creating or looking up shareable RKX-... quotations."
+  },
+  "servers": [
+    {
+      "url": "https://reelkix.vercel.app",
+      "description": "Production deployment"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Service liveness and database readiness checks."
+    },
+    {
+      "name": "Catalogue",
+      "description": "Public sneaker and apparel product listing and lookup."
+    },
+    {
+      "name": "Quotations",
+      "description": "Shareable RKX-... quotation creation, lookup, and manual quote requests."
+    },
+    {
+      "name": "Vision",
+      "description": "AI Vision item identification from customer-uploaded photos."
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": ["Health"],
+        "summary": "Check API liveness",
+        "description": "Returns HTTP 200 when the API server is running and able to handle requests.",
+        "responses": {
+          "200": {
+            "description": "API server is healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "getHealthReady",
+        "tags": ["Health"],
+        "summary": "Check API and database readiness",
+        "description": "Verifies connectivity to the PostgreSQL database and returns 200 when ready or 503 if the database is unreachable.",
+        "responses": {
+          "200": {
+            "description": "API and database are ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database is unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthNotReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "operationId": "listProducts",
+        "tags": ["Catalogue"],
+        "summary": "List and filter catalogue products",
+        "description": "Returns a paginated list of available sneaker and apparel products, optionally filtered by search query, category, condition type, brand, and price range.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Free-text search across product name, brand, colorway, and aliases.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Filter by product category.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductCategory"
+            }
+          },
+          {
+            "name": "conditionType",
+            "in": "query",
+            "description": "Filter by condition type.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ConditionType"
+            }
+          },
+          {
+            "name": "brand",
+            "in": "query",
+            "description": "Filter by brand name.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "minPriceCents",
+            "in": "query",
+            "description": "Minimum price in minor currency units (cents). Must be less than or equal to maxPriceCents.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "maxPriceCents",
+            "in": "query",
+            "description": "Maximum price in minor currency units (cents).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort order for returned products.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductSort"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "1-based page number.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of products to return per page (1-50).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated product catalogue response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "operationId": "getProduct",
+        "tags": ["Catalogue"],
+        "summary": "Get a single product by ID",
+        "description": "Retrieves full details for a single catalogue product by its UUID.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID of the product.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid UUID format for id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quotations": {
+      "post": {
+        "operationId": "createQuotationFromProduct",
+        "tags": ["Quotations"],
+        "summary": "Create a quotation from a catalogue product",
+        "description": "Creates a shareable RKX-... quotation snapshotting the selected product's model name, factory name, and price.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuotationFromProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Quotation created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationPublic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced product not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quotations/{code}": {
+      "get": {
+        "operationId": "getQuotationByCode",
+        "tags": ["Quotations"],
+        "summary": "Look up a quotation by code",
+        "description": "Retrieves public quotation details for a shareable RKX-... quotation code.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Unique quotation code (e.g. RKX-2026-AB12).",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quotation details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationPublic"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quotations/{code}/request": {
+      "post": {
+        "operationId": "requestManualQuotation",
+        "tags": ["Quotations"],
+        "summary": "Request a manual quote for a scanned quotation",
+        "description": "Transitions a SCANNED quotation to PENDING_QUOTE so shop staff can review and price the item manually. Accepts an optional preferredSize.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Unique quotation code (e.g. RKX-2026-AB12).",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestManualQuotationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated quotation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotationPublic"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Quotation not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/vision/scan": {
+      "post": {
+        "operationId": "scanItemPhoto",
+        "tags": ["Vision"],
+        "summary": "Identify a sneaker or apparel item from a photo",
+        "description": "Accepts a JPEG, PNG, or WebP image (up to 5 MB) via multipart/form-data, identifies the item using AI Vision, matches it against the catalogue, and creates a shareable quotation. Rate limited to 10 requests per hour per IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["image"],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG, PNG, or WebP photo of the sneaker or apparel item (max 5 MB)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI identification result, optional catalogue match, and created quotation reference.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid image upload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (10 scans per hour per IP).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok"]
+          }
+        }
+      },
+      "HealthReadyResponse": {
+        "type": "object",
+        "required": ["status", "db"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok"]
+          },
+          "db": {
+            "type": "string",
+            "enum": ["ok"]
+          }
+        }
+      },
+      "HealthNotReadyResponse": {
+        "type": "object",
+        "required": ["status", "db"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["error"]
+          },
+          "db": {
+            "type": "string",
+            "enum": ["unreachable"]
+          }
+        }
+      },
+      "ProductCategory": {
+        "type": "string",
+        "enum": ["shoes", "shirts", "pants", "sunglasses", "apparel_other"]
+      },
+      "ConditionType": {
+        "type": "string",
+        "enum": ["replica", "authentic"]
+      },
+      "ProductSort": {
+        "type": "string",
+        "enum": [
+          "date_desc",
+          "date_asc",
+          "price_asc",
+          "price_desc",
+          "name_asc",
+          "name_desc",
+          "brand_asc",
+          "brand_desc"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "sku",
+          "name",
+          "brand",
+          "category",
+          "conditionType",
+          "factoryName",
+          "colorway",
+          "sizeRange",
+          "priceCents",
+          "currency",
+          "aliases",
+          "imageUrls",
+          "isAvailable"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sku": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "$ref": "#/components/schemas/ProductCategory"
+          },
+          "conditionType": {
+            "$ref": "#/components/schemas/ConditionType"
+          },
+          "factoryName": {
+            "type": ["string", "null"]
+          },
+          "colorway": {
+            "type": ["string", "null"]
+          },
+          "sizeRange": {
+            "type": ["string", "null"]
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "imageUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isAvailable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProductListResponse": {
+        "type": "object",
+        "required": ["items", "page", "limit", "total"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "QuotationStatus": {
+        "type": "string",
+        "enum": ["SCANNED", "PENDING_QUOTE", "QUOTED", "UNAVAILABLE", "EXPIRED"]
+      },
+      "QuotationSource": {
+        "type": "string",
+        "enum": ["AI_SCAN", "CATALOGUE"]
+      },
+      "ConfidenceLevel": {
+        "type": "string",
+        "enum": ["high", "medium", "low"]
+      },
+      "VisionResult": {
+        "type": "object",
+        "required": [
+          "category",
+          "brand",
+          "modelName",
+          "colorway",
+          "confidenceLevel",
+          "reasoning",
+          "topCandidates"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ProductCategory"
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modelName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "colorway": {
+            "type": ["string", "null"]
+          },
+          "confidenceLevel": {
+            "$ref": "#/components/schemas/ConfidenceLevel"
+          },
+          "reasoning": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "topCandidates": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "QuotationPublic": {
+        "type": "object",
+        "required": [
+          "code",
+          "status",
+          "source",
+          "customerImageUrl",
+          "aiResult",
+          "quotedModelName",
+          "quotedFactoryName",
+          "quotedPriceCents",
+          "preferredSize",
+          "expiresAt",
+          "createdAt"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuotationStatus"
+          },
+          "source": {
+            "$ref": "#/components/schemas/QuotationSource"
+          },
+          "customerImageUrl": {
+            "type": ["string", "null"]
+          },
+          "aiResult": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/VisionResult" },
+              { "type": "null" }
+            ]
+          },
+          "quotedModelName": {
+            "type": ["string", "null"]
+          },
+          "quotedFactoryName": {
+            "type": ["string", "null"]
+          },
+          "quotedPriceCents": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "preferredSize": {
+            "type": ["string", "null"]
+          },
+          "expiresAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateQuotationFromProductRequest": {
+        "type": "object",
+        "required": ["productId"],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preferredSize": {
+            "type": ["string", "null"],
+            "maxLength": 50,
+            "description": "Optional customer size preference (e.g. US 10, EU 44, L)."
+          }
+        }
+      },
+      "RequestManualQuotationBody": {
+        "type": "object",
+        "properties": {
+          "preferredSize": {
+            "type": ["string", "null"],
+            "maxLength": 50,
+            "description": "Optional customer size preference (e.g. US 10, EU 44, L)."
+          }
+        }
+      },
+      "ScanMatch": {
+        "type": "object",
+        "required": ["productId", "score"],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "ScanQuotation": {
+        "type": "object",
+        "required": ["code", "status"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuotationStatus"
+          }
+        }
+      },
+      "ScanResponse": {
+        "type": "object",
+        "required": ["identification", "match", "quotation"],
+        "properties": {
+          "identification": {
+            "$ref": "#/components/schemas/VisionResult"
+          },
+          "match": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/ScanMatch" },
+              { "type": "null" }
+            ]
+          },
+          "quotation": {
+            "$ref": "#/components/schemas/ScanQuotation"
+          }
+        }
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "required": ["path", "message"],
+        "properties": {
+          "path": {
+            "type": "array",
+            "items": {
+              "type": ["string", "integer"]
+            }
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message", "hint"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Machine-readable error code (e.g. VALIDATION_ERROR, NOT_FOUND, REQUEST_ERROR, INTERNAL_ERROR)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable description of the error."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Actionable resolution hint for callers and automated agents."
+          },
+          "issues": {
+            "type": "array",
+            "description": "Detailed validation issues when error is VALIDATION_ERROR.",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          }
+        }
+      }
+    }
+  }
+}
