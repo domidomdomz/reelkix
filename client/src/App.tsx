@@ -28,7 +28,7 @@ export function App() {
               <span>reelkix</span>
               <span
                 aria-hidden="true"
-                className="ml-1 inline-block h-2.5 w-2.5 -translate-y-2 rounded-full bg-red-600"
+                className="ml-1 inline-block h-2.5 w-2.5 -translate-y-3 rounded-full bg-red-600"
               />
             </Link>
             <div className="flex items-center gap-3">
@@ -49,8 +49,21 @@ export function App() {
               </div>
               <Link
                 to="/scan"
-                className="rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
               >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M14.5 4h-5L8 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4l-1.5-2z" />
+                  <circle cx="12" cy="13" r="3.5" />
+                </svg>
                 Scan Item
               </Link>
             </div>
