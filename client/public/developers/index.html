@@ -145,6 +145,12 @@ curl -sS https://reelkix.vercel.app/api/quotations/RKX-20261214-ABCD</code></pre
         responses echo <code>X-API-Version: 1</code>.
       </p>
       <p>
+        All API responses include standard IETF <code>RateLimit-Limit</code>,
+        <code>RateLimit-Remaining</code>, and <code>RateLimit-Reset</code> headers, plus
+        <code>Retry-After</code> on HTTP <code>429</code> responses so agents can throttle
+        automatically.
+      </p>
+      <p>
         Before any breaking change or endpoint removal, reelkix emits standard RFC 8594
         <code>Deprecation</code> and <code>Sunset</code> HTTP response headers with a minimum
         <strong>90-day</strong> migration window and publishes migration notes in the
