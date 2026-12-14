@@ -16,8 +16,17 @@ describe("productListQuerySchema", () => {
     expect(parsed).toMatchObject({ page: 2, limit: 10, minPriceCents: 100, maxPriceCents: 500 });
   });
 
+  it("accepts a valid subcategory and rejects an unknown subcategory", () => {
+    expect(productListQuerySchema.parse({ category: "footwear", subcategory: "basketball_shoes" })).toMatchObject({
+      category: "footwear",
+      subcategory: "basketball_shoes",
+    });
+    expect(productListQuerySchema.safeParse({ subcategory: "invalid_sub" }).success).toBe(false);
+  });
+
   it("rejects an unknown category", () => {
     expect(productListQuerySchema.safeParse({ category: "hats" }).success).toBe(false);
+    expect(productListQuerySchema.safeParse({ category: "shoes" }).success).toBe(false);
   });
 
   it("rejects a minimum price above the maximum price", () => {
@@ -48,7 +57,8 @@ describe("productSchema", () => {
     sku: "STR-CH-001",
     name: "Stride Court High",
     brand: "Stride",
-    category: "shoes",
+    category: "footwear",
+    subcategory: "basketball_shoes",
     conditionType: "replica",
     factoryName: "Factory A",
     colorway: "White/Black",
@@ -76,5 +86,11 @@ describe("productSchema", () => {
 
   it("rejects an empty string sizeRange", () => {
     expect(productSchema.safeParse({ ...baseProduct, sizeRange: "" }).success).toBe(false);
+  });
+
+  it("accepts a valid subcategory or null and rejects an unknown subcategory", () => {
+    expect(productSchema.safeParse(baseProduct).success).toBe(true);
+    expect(productSchema.safeParse({ ...baseProduct, subcategory: null }).success).toBe(true);
+    expect(productSchema.safeParse({ ...baseProduct, subcategory: "unknown" }).success).toBe(false);
   });
 });

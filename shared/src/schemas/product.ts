@@ -1,7 +1,13 @@
 import { z } from "zod";
-import { CONDITION_TYPES, PRODUCT_CATEGORIES, PRODUCT_SORT_OPTIONS } from "../constants.js";
+import {
+  CONDITION_TYPES,
+  PRODUCT_CATEGORIES,
+  PRODUCT_SORT_OPTIONS,
+  PRODUCT_SUBCATEGORIES,
+} from "../constants.js";
 
 export const productCategorySchema = z.enum(PRODUCT_CATEGORIES);
+export const productSubcategorySchema = z.enum(PRODUCT_SUBCATEGORIES);
 export const conditionTypeSchema = z.enum(CONDITION_TYPES);
 export const productSortSchema = z.enum(PRODUCT_SORT_OPTIONS);
 
@@ -12,6 +18,7 @@ export const productSchema = z.object({
   name: z.string().min(1),
   brand: z.string().min(1),
   category: productCategorySchema,
+  subcategory: productSubcategorySchema.nullable(),
   conditionType: conditionTypeSchema,
   factoryName: z.string().nullable(),
   colorway: z.string().nullable(),
@@ -28,6 +35,7 @@ export const productListQuerySchema = z
   .object({
     q: z.string().trim().max(100).optional(),
     category: productCategorySchema.optional(),
+    subcategory: productSubcategorySchema.optional(),
     conditionType: conditionTypeSchema.optional(),
     brand: z.string().trim().max(60).optional(),
     minPriceCents: z.coerce.number().int().nonnegative().optional(),

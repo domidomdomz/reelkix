@@ -3,7 +3,7 @@ import { scanResponseSchema, visionResultSchema } from "./vision.js";
 
 describe("visionResultSchema", () => {
   const validResult = {
-    category: "shoes",
+    category: "footwear",
     brand: "Vantor",
     modelName: "Hoop Pro",
     colorway: "Red/White",
@@ -53,7 +53,7 @@ describe("visionResultSchema", () => {
 
 describe("scanResponseSchema", () => {
   const validIdentification = {
-    category: "shoes",
+    category: "footwear",
     brand: "Vantor",
     modelName: "Hoop Pro",
     colorway: "Red/White",

@@ -99,7 +99,7 @@ describe("quotationPublicSchema", () => {
       source: "AI_SCAN",
       customerImageUrl: "https://storage.example.com/scans/123.jpg",
       aiResult: {
-        category: "shoes",
+        category: "footwear",
         brand: "Stride",
         modelName: "Court High",
         colorway: "White/Black",

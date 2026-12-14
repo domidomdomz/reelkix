@@ -1,6 +1,11 @@
 import { z } from "zod";
-import { DEFAULT_CURRENCY } from "../constants.js";
-import { conditionTypeSchema, productCategorySchema, productSchema } from "./product.js";
+import { DEFAULT_CURRENCY, isValidSubcategoryForCategory } from "../constants.js";
+import {
+  conditionTypeSchema,
+  productCategorySchema,
+  productSchema,
+  productSubcategorySchema,
+} from "./product.js";
 import { quotationAdminSchema, type QuotationAdmin } from "./quotation.js";
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -23,29 +28,43 @@ export function slugifyProductName(name: string): string {
   return slug || "product";
 }
 
-export const createProductSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1)
-    .max(120)
-    .regex(SLUG_REGEX, "Slug must be lowercase letters, numbers, and hyphens")
-    .optional(),
-  sku: optionalNullableTrimmedString(64),
-  name: z.string().trim().min(1).max(200),
-  brand: z.string().trim().min(1).max(100),
-  category: productCategorySchema,
-  conditionType: conditionTypeSchema,
-  factoryName: optionalNullableTrimmedString(120),
-  colorway: optionalNullableTrimmedString(120),
-  sizeRange: optionalNullableTrimmedString(80),
-  priceCents: z.number().int().nonnegative(),
-  currency: z.string().trim().toUpperCase().length(3).default(DEFAULT_CURRENCY),
-  aliases: z.array(z.string().trim().min(1).max(120)).max(50).default([]),
-  imageUrls: z.array(z.string().trim().min(1).max(1000)).max(20).default([]),
-  isAvailable: z.boolean().default(true),
-});
+export const createProductSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1)
+      .max(120)
+      .regex(SLUG_REGEX, "Slug must be lowercase letters, numbers, and hyphens")
+      .optional(),
+    sku: optionalNullableTrimmedString(64),
+    name: z.string().trim().min(1).max(200),
+    brand: z.string().trim().min(1).max(100),
+    category: productCategorySchema,
+    subcategory: productSubcategorySchema.nullable().optional(),
+    conditionType: conditionTypeSchema,
+    factoryName: optionalNullableTrimmedString(120),
+    colorway: optionalNullableTrimmedString(120),
+    sizeRange: optionalNullableTrimmedString(80),
+    priceCents: z.number().int().nonnegative(),
+    currency: z.string().trim().toUpperCase().length(3).default(DEFAULT_CURRENCY),
+    aliases: z.array(z.string().trim().min(1).max(120)).max(50).default([]),
+    imageUrls: z.array(z.string().trim().min(1).max(1000)).max(20).default([]),
+    isAvailable: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.subcategory &&
+      !isValidSubcategoryForCategory(data.category, data.subcategory)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Subcategory "${data.subcategory}" is not valid for category "${data.category}"`,
+        path: ["subcategory"],
+      });
+    }
+  });
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 
 export const updateProductSchema = z
@@ -62,6 +81,7 @@ export const updateProductSchema = z
     name: z.string().trim().min(1).max(200).optional(),
     brand: z.string().trim().min(1).max(100).optional(),
     category: productCategorySchema.optional(),
+    subcategory: productSubcategorySchema.nullable().optional(),
     conditionType: conditionTypeSchema.optional(),
     factoryName: optionalNullableTrimmedString(120),
     colorway: optionalNullableTrimmedString(120),
@@ -74,12 +94,26 @@ export const updateProductSchema = z
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided",
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.category &&
+      data.subcategory &&
+      !isValidSubcategoryForCategory(data.category, data.subcategory)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Subcategory "${data.subcategory}" is not valid for category "${data.category}"`,
+        path: ["subcategory"],
+      });
+    }
   });
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
 export const adminProductListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   category: productCategorySchema.optional(),
+  subcategory: productSubcategorySchema.optional(),
   conditionType: conditionTypeSchema.optional(),
   brand: z.string().trim().max(60).optional(),
   isAvailable: z
@@ -95,6 +129,7 @@ export interface ProductPrefillFromQuotation {
   name: string | null;
   brand: string | null;
   category: z.infer<typeof productCategorySchema>;
+  subcategory: z.infer<typeof productSubcategorySchema> | null;
   conditionType: z.infer<typeof conditionTypeSchema>;
   factoryName: string | null;
   colorway: string | null;
@@ -116,7 +151,7 @@ export function buildProductPrefillFromQuotation(
   const ai = quotation.aiResult;
   const name = quotation.quotedModelName?.trim() || ai?.modelName?.trim() || null;
   const brand = ai?.brand?.trim() || null;
-  const category = ai?.category ?? "shoes";
+  const category = ai?.category ?? "footwear";
   const factoryName = quotation.quotedFactoryName?.trim() || null;
   const colorway = ai?.colorway?.trim() || null;
   const priceCents = quotation.quotedPriceCents ?? null;
@@ -149,6 +184,7 @@ export function buildProductPrefillFromQuotation(
     name,
     brand,
     category,
+    subcategory: null,
     conditionType: "replica",
     factoryName,
     colorway,
@@ -158,30 +194,45 @@ export function buildProductPrefillFromQuotation(
   };
 }
 
-export const createProductFromQuotationSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(1)
-    .max(120)
-    .regex(SLUG_REGEX, "Slug must be lowercase letters, numbers, and hyphens")
-    .optional(),
-  sku: optionalNullableTrimmedString(64),
-  name: z.string().trim().min(1).max(200).optional(),
-  brand: z.string().trim().min(1).max(100).optional(),
-  category: productCategorySchema.optional(),
-  conditionType: conditionTypeSchema.optional(),
-  factoryName: optionalNullableTrimmedString(120),
-  colorway: optionalNullableTrimmedString(120),
-  sizeRange: optionalNullableTrimmedString(80),
-  priceCents: z.number().int().nonnegative().optional(),
-  currency: z.string().trim().toUpperCase().length(3).optional(),
-  aliases: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
-  isAvailable: z.boolean().optional(),
-  reuseCustomerImage: z.boolean().default(true),
-  linkQuotation: z.boolean().default(true),
-});
+export const createProductFromQuotationSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1)
+      .max(120)
+      .regex(SLUG_REGEX, "Slug must be lowercase letters, numbers, and hyphens")
+      .optional(),
+    sku: optionalNullableTrimmedString(64),
+    name: z.string().trim().min(1).max(200).optional(),
+    brand: z.string().trim().min(1).max(100).optional(),
+    category: productCategorySchema.optional(),
+    subcategory: productSubcategorySchema.nullable().optional(),
+    conditionType: conditionTypeSchema.optional(),
+    factoryName: optionalNullableTrimmedString(120),
+    colorway: optionalNullableTrimmedString(120),
+    sizeRange: optionalNullableTrimmedString(80),
+    priceCents: z.number().int().nonnegative().optional(),
+    currency: z.string().trim().toUpperCase().length(3).optional(),
+    aliases: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
+    isAvailable: z.boolean().optional(),
+    reuseCustomerImage: z.boolean().default(true),
+    linkQuotation: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.category &&
+      data.subcategory &&
+      !isValidSubcategoryForCategory(data.category, data.subcategory)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Subcategory "${data.subcategory}" is not valid for category "${data.category}"`,
+        path: ["subcategory"],
+      });
+    }
+  });
 export type CreateProductFromQuotationInput = z.infer<
   typeof createProductFromQuotationSchema
 >;
