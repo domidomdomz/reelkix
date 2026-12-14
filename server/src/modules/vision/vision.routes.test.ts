@@ -76,6 +76,7 @@ describe("POST /api/vision/scan", () => {
     const match = vi.fn<ProductMatcher["match"]>().mockResolvedValue({
       product: SAMPLE_PRODUCT,
       score: 1,
+      matchType: "exact",
     });
     const createFromScan = vi
       .fn<QuotationsService["createFromScan"]>()
@@ -193,6 +194,7 @@ describe("POST /api/vision/scan", () => {
     expect(body.match).toEqual({
       productId: SAMPLE_PRODUCT.id,
       score: 1,
+      matchType: "exact",
     });
     expect(body.quotation).toEqual({
       code: "RKX-AB23C",

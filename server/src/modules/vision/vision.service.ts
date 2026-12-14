@@ -42,13 +42,13 @@ export function createVisionService(deps: VisionServiceDeps): VisionService {
       const quotation = await deps.quotations.createFromScan({
         customerImageUrl: upload.url,
         aiResult: identification,
-        matchedProductId: match ? match.product.id : null,
+        matchedProductId: match && match.matchType === "exact" ? match.product.id : null,
       });
 
       return {
         identification,
         match: match
-          ? { productId: match.product.id, score: match.score }
+          ? { productId: match.product.id, score: match.score, matchType: match.matchType }
           : null,
         quotation: {
           code: quotation.code,

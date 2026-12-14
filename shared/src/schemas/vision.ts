@@ -18,9 +18,14 @@ export const visionResultSchema = z.object({
 });
 export type VisionResult = z.infer<typeof visionResultSchema>;
 
+export const MATCH_TYPES = ["exact", "different_colorway"] as const;
+export const matchTypeSchema = z.enum(MATCH_TYPES);
+export type MatchType = z.infer<typeof matchTypeSchema>;
+
 export const scanMatchSchema = z.object({
   productId: z.string().uuid(),
   score: z.number().min(0).max(1),
+  matchType: matchTypeSchema.default("exact"),
 });
 export type ScanMatch = z.infer<typeof scanMatchSchema>;
 

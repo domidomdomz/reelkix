@@ -68,6 +68,7 @@ describe("scanResponseSchema", () => {
       match: {
         productId: "00000000-0000-4000-8000-000000000001",
         score: 0.87,
+        matchType: "exact" as const,
       },
       quotation: {
         code: "RKX-AB23C",

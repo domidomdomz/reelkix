@@ -285,10 +285,25 @@ export function ScanPage() {
             {scanState.data.match ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-emerald-800">Catalogue Match Found</p>
-                  <p className="text-xs text-neutral-600">
-                    Match score: {Math.round(scanState.data.match.score * 100)}%
-                  </p>
+                  {scanState.data.match.matchType === "different_colorway" ? (
+                    <>
+                      <p className="text-sm font-semibold text-amber-800">
+                        Same model, different colorway
+                      </p>
+                      <p className="text-xs text-neutral-600">
+                        We have this model in a different colorway in our catalogue.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-emerald-800">
+                        Catalogue Match Found
+                      </p>
+                      <p className="text-xs text-neutral-600">
+                        Match score: {Math.round(scanState.data.match.score * 100)}%
+                      </p>
+                    </>
+                  )}
                 </div>
                 <Link
                   to={`/products/${scanState.data.match.productId}`}

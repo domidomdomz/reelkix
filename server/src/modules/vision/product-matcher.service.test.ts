@@ -77,6 +77,31 @@ describe("product matcher service", () => {
     expect(match?.score).toBeGreaterThanOrEqual(0.45);
   });
 
+  it("returns different_colorway when model matches but colorway differs", async () => {
+    const match = await matcher.match(
+      makeVisionResult({
+        modelName: "Vantor Hoop Pro",
+        colorway: "Purple/Gold",
+      }),
+    );
+
+    expect(match).not.toBeNull();
+    expect(match?.matchType).toBe("different_colorway");
+    expect(match?.score).toBeLessThan(1);
+  });
+
+  it("returns exact when model and colorway match", async () => {
+    const match = await matcher.match(
+      makeVisionResult({
+        modelName: "Vantor Hoop Pro",
+        colorway: "Red/White",
+      }),
+    );
+
+    expect(match).not.toBeNull();
+    expect(match?.matchType).toBe("exact");
+  });
+
   it("returns null for an unrelated model", async () => {
     const match = await matcher.match(
       makeVisionResult({
