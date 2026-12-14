@@ -7,7 +7,7 @@ import {
 import { VisionParseError, type VisionLogger } from "./vision.provider.js";
 
 const VALID_RESULT: VisionResult = {
-  category: "shoes",
+  category: "footwear",
   brand: "Vantor",
   modelName: "Hoop Pro",
   colorway: "Red/White",

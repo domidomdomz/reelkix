@@ -3,8 +3,15 @@ import { catalogueQueryFromParams } from "./catalogue-query";
 
 describe("catalogueQueryFromParams", () => {
   it("parses valid filters from the URL", () => {
-    const query = catalogueQueryFromParams(new URLSearchParams("category=shoes&page=2"));
-    expect(query).toEqual({ category: "shoes", page: 2, limit: 24 });
+    const query = catalogueQueryFromParams(
+      new URLSearchParams("category=footwear&subcategory=basketball_shoes&page=2"),
+    );
+    expect(query).toEqual({
+      category: "footwear",
+      subcategory: "basketball_shoes",
+      page: 2,
+      limit: 24,
+    });
   });
 
   it("falls back to defaults when a parameter is invalid", () => {

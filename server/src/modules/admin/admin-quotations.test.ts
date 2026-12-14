@@ -126,7 +126,7 @@ describe("admin quotation queue and manual quoting routes", () => {
       brand: "Nike",
       modelName: "Air Force 1 Low",
       colorway: null,
-      category: "shoes" as const,
+      category: "footwear" as const,
       confidenceLevel: "high" as const,
       reasoning: "Classic low-top silhouette",
       topCandidates: ["Air Force 1 Low"],
@@ -182,7 +182,7 @@ describe("admin quotation queue and manual quoting routes", () => {
         brand: "Nike",
         modelName: "Air Jordan 4 Military Blue",
         colorway: "Off-White/Military Blue",
-        category: "shoes",
+        category: "footwear",
         confidenceLevel: "medium",
         reasoning: "Distinctive heel tab and colorway",
         topCandidates: ["Air Jordan 4 Military Blue"],
@@ -260,7 +260,7 @@ describe("admin quotation queue and manual quoting routes", () => {
         brand: "Adidas",
         modelName: "Rare Sample",
         colorway: null,
-        category: "shoes",
+        category: "footwear",
         confidenceLevel: "low",
         reasoning: "Blurry photo",
         topCandidates: ["Rare Sample"],
@@ -313,7 +313,7 @@ describe("admin quotation queue and manual quoting routes", () => {
         brand: "Nike",
         modelName: `Dunk Low Panda ${suffix}`,
         colorway: "Black/White",
-        category: "shoes",
+        category: "footwear",
         confidenceLevel: "high",
         reasoning: "Classic black and white leather panels",
         topCandidates: [`Dunk Low Panda ${suffix}`, "Nike Dunk Low Retro", "Panda Dunk"],
@@ -361,7 +361,7 @@ describe("admin quotation queue and manual quoting routes", () => {
 
     expect(body.product.name).toBe(`Nike Dunk Low Panda ${suffix}`);
     expect(body.product.brand).toBe("Nike");
-    expect(body.product.category).toBe("shoes");
+    expect(body.product.category).toBe("footwear");
     expect(body.product.factoryName).toBe("M Batch");
     expect(body.product.colorway).toBe("Black/White");
     expect(body.product.priceCents).toBe(450000);
@@ -391,7 +391,7 @@ describe("admin quotation queue and manual quoting routes", () => {
         brand: "New Balance",
         modelName: `9060 Sea Salt ${suffix}`,
         colorway: "Sea Salt/White",
-        category: "shoes",
+        category: "footwear",
         confidenceLevel: "medium",
         reasoning: "Chunky midsole silhouette",
         topCandidates: ["NB 9060"],
@@ -453,7 +453,7 @@ describe("admin quotation queue and manual quoting routes", () => {
         brand: "Adidas",
         modelName: "Samba OG",
         colorway: "White/Black",
-        category: "shoes",
+        category: "footwear",
         confidenceLevel: "medium",
         reasoning: "Three stripes",
         topCandidates: ["Samba OG"],

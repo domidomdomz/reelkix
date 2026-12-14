@@ -10,7 +10,8 @@ const baseProduct: Product = {
   sku: "KB5-001",
   name: "Kobe 5",
   brand: "Nike",
-  category: "shoes",
+  category: "footwear",
+  subcategory: "basketball_shoes",
   conditionType: "replica",
   factoryName: "H12",
   colorway: "Black Mamba",
@@ -57,5 +58,15 @@ describe("ProductCard", () => {
     expect(renderCard()).toContain("UA");
     expect(renderCard()).not.toContain("Replica");
     expect(renderCard({ ...baseProduct, conditionType: "authentic" })).toContain("Authentic");
+  });
+
+  it("displays formatted category and subcategory when present", () => {
+    const html = renderCard();
+    expect(html).toContain("Footwear");
+    expect(html).toContain("Basketball Shoes");
+
+    const withoutSub = renderCard({ ...baseProduct, subcategory: null });
+    expect(withoutSub).toContain("Footwear");
+    expect(withoutSub).not.toContain("Basketball Shoes");
   });
 });

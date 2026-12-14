@@ -36,7 +36,7 @@ describe("buildQuoteSummary", () => {
       quotedFactoryName: null,
       quotedPriceCents: null,
       aiResult: {
-        category: "shoes",
+        category: "footwear",
         brand: "Nike",
         modelName: "Dunk Low Panda",
         colorway: "Black/White",

@@ -9,7 +9,7 @@ import { createProductMatcher, type ProductMatcher } from "./product-matcher.ser
 
 function makeVisionResult(overrides: Partial<VisionResult> = {}): VisionResult {
   return {
-    category: "shoes",
+    category: "footwear",
     brand: "Vantor",
     modelName: "Vantor Hoop Pro",
     colorway: "Red/White",

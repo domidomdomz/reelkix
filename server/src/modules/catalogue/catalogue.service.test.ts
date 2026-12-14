@@ -41,11 +41,20 @@ describe("catalogue service", () => {
   });
 
   it("filters by category and condition type", async () => {
-    const result = await service.listProducts(query({ category: "shoes", conditionType: "authentic" }));
+    const result = await service.listProducts(query({ category: "footwear", conditionType: "authentic" }));
     expect(result.items.length).toBeGreaterThan(0);
     for (const product of result.items) {
-      expect(product.category).toBe("shoes");
+      expect(product.category).toBe("footwear");
       expect(product.conditionType).toBe("authentic");
+    }
+  });
+
+  it("filters by subcategory", async () => {
+    const result = await service.listProducts(query({ category: "other_apparels", subcategory: "eyewear" }));
+    expect(result.items.length).toBeGreaterThan(0);
+    for (const product of result.items) {
+      expect(product.category).toBe("other_apparels");
+      expect(product.subcategory).toBe("eyewear");
     }
   });
 

@@ -8,7 +8,7 @@ import { createCatalogueService, type CatalogueService } from "../catalogue/cata
 import { createQuotationsService, type QuotationsService } from "./quotations.service.js";
 
 const SAMPLE_AI_RESULT: VisionResult = {
-  category: "shoes",
+  category: "footwear",
   brand: "Stride",
   modelName: "Court High White",
   colorway: "White/Gum",

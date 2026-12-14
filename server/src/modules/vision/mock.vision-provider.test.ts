@@ -16,7 +16,7 @@ describe("MockVisionProvider", () => {
 
   it("returns the configured VisionResult", async () => {
     const configured: VisionResult = {
-      category: "shoes",
+      category: "footwear",
       brand: "Vantor",
       modelName: "Hoop Pro",
       colorway: "Red/White",
