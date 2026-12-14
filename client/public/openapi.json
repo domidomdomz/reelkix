@@ -91,7 +91,7 @@
         "operationId": "listProducts",
         "tags": ["Catalogue"],
         "summary": "List and filter catalogue products",
-        "description": "Returns a paginated list of available sneaker and apparel products, optionally filtered by search query, category, condition type, brand, and price range.",
+        "description": "Returns a paginated list of available sneaker and apparel products, optionally filtered by search query, category, subcategory, condition type, brand, and price range.",
         "parameters": [
           {
             "name": "q",
@@ -110,6 +110,15 @@
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/ProductCategory"
+            }
+          },
+          {
+            "name": "subcategory",
+            "in": "query",
+            "description": "Filter by product subcategory.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductSubcategory"
             }
           },
           {
@@ -515,7 +524,31 @@
       },
       "ProductCategory": {
         "type": "string",
-        "enum": ["shoes", "shirts", "pants", "sunglasses", "apparel_other"]
+        "enum": ["footwear", "tops", "bottoms", "other_apparels"]
+      },
+      "ProductSubcategory": {
+        "type": "string",
+        "enum": [
+          "basketball_shoes",
+          "casual_shoes",
+          "running_shoes",
+          "clogs_and_sandals",
+          "womens",
+          "t_shirts",
+          "sleeveless",
+          "long_sleeves",
+          "collared",
+          "sports_gears",
+          "shorts",
+          "pants",
+          "three_fourths",
+          "eyewear",
+          "headwear",
+          "accessories",
+          "bags",
+          "wallets",
+          "others"
+        ]
       },
       "ConditionType": {
         "type": "string",
@@ -543,6 +576,7 @@
           "name",
           "brand",
           "category",
+          "subcategory",
           "conditionType",
           "factoryName",
           "colorway",
@@ -575,6 +609,12 @@
           },
           "category": {
             "$ref": "#/components/schemas/ProductCategory"
+          },
+          "subcategory": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/ProductSubcategory" },
+              { "type": "null" }
+            ]
           },
           "conditionType": {
             "$ref": "#/components/schemas/ConditionType"

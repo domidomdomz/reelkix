@@ -1,10 +1,10 @@
-import { CONDITION_TYPES, PRODUCT_CATEGORIES } from "@reelkix/shared";
+import { CONDITION_TYPES } from "@reelkix/shared";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { formatConditionType } from "../lib/format";
 
 const TEXT_FIELDS = ["q", "brand"] as const;
-const SELECT_FIELDS = ["category", "conditionType", "sort"] as const;
+const SELECT_FIELDS = ["conditionType", "sort"] as const;
 
 export function FilterBar() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,6 +13,11 @@ export function FilterBar() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const next = new URLSearchParams();
+
+    const category = searchParams.get("category");
+    const subcategory = searchParams.get("subcategory");
+    if (category) next.set("category", category);
+    if (subcategory) next.set("subcategory", subcategory);
 
     for (const key of [...TEXT_FIELDS, ...SELECT_FIELDS]) {
       const value = String(form.get(key) ?? "").trim();
@@ -33,26 +38,14 @@ export function FilterBar() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid grid-cols-2 gap-2 rounded-xl bg-white p-3 md:grid-cols-6"
+      className="grid grid-cols-2 gap-2 rounded-xl bg-white p-3 md:grid-cols-7"
     >
       <input
         name="q"
-        placeholder="Search shoes, colorway, alias"
+        placeholder="Search model, colorway, alias"
         defaultValue={searchParams.get("q") ?? ""}
         className="col-span-2 rounded-lg border border-neutral-300 p-2 md:col-span-2"
       />
-      <select
-        name="category"
-        defaultValue={searchParams.get("category") ?? ""}
-        className="rounded-lg border border-neutral-300 p-2"
-      >
-        <option value="">All categories</option>
-        {PRODUCT_CATEGORIES.map((category) => (
-          <option key={category} value={category}>
-            {category.replace("_", " ")}
-          </option>
-        ))}
-      </select>
       <select
         name="conditionType"
         defaultValue={searchParams.get("conditionType") ?? ""}
@@ -106,7 +99,10 @@ export function FilterBar() {
         <option value="brand_asc">Brand Name: A–Z</option>
         <option value="brand_desc">Brand Name: Z–A</option>
       </select>
-      <button type="submit" className="rounded-lg bg-neutral-900 p-2 font-semibold text-white">
+      <button
+        type="submit"
+        className="col-span-2 rounded-lg bg-neutral-900 p-2 font-semibold text-white md:col-span-1"
+      >
         Apply
       </button>
     </form>

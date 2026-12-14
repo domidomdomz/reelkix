@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import { CategoryTabs } from "../components/CategoryTabs";
 import { FilterBar } from "../components/FilterBar";
 import { ProductCard } from "../components/ProductCard";
 import { useProducts } from "../hooks/useProducts";
@@ -15,6 +16,7 @@ export function CataloguePage() {
 
   return (
     <section className="mx-auto max-w-6xl space-y-4 p-4">
+      <CategoryTabs />
       <FilterBar />
 
       {state.status === "loading" && <p role="status">Loading products…</p>}

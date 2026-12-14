@@ -1,7 +1,11 @@
 import {
   DEFAULT_CURRENCY,
+  PRODUCT_CATEGORIES,
+  PRODUCT_SUBCATEGORIES_BY_CATEGORY,
   type CreateProductInput,
   type Product,
+  type ProductCategory,
+  type ProductSubcategory,
 } from "@reelkix/shared";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { AdminLayout } from "../../components/AdminLayout";
@@ -17,7 +21,12 @@ import {
   updateAdminProduct,
   uploadAdminProductImage,
 } from "../../lib/admin-api";
-import { formatConditionType, formatPrice } from "../../lib/format";
+import {
+  formatCategory,
+  formatConditionType,
+  formatPrice,
+  formatSubcategory,
+} from "../../lib/format";
 
 function productToForm(product: Product): ProductFormState {
   return {
@@ -26,6 +35,7 @@ function productToForm(product: Product): ProductFormState {
     slug: product.slug,
     sku: product.sku ?? "",
     category: product.category,
+    subcategory: product.subcategory ?? "",
     conditionType: product.conditionType,
     factoryName: product.factoryName ?? "",
     colorway: product.colorway ?? "",
@@ -46,6 +56,8 @@ export function AdminProductsPage() {
 
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<ProductCategory | "">("");
+  const [subcategoryFilter, setSubcategoryFilter] = useState<ProductSubcategory | "">("");
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
 
   const [loading, setLoading] = useState(true);
@@ -71,6 +83,8 @@ export function AdminProductsPage() {
     fetchAdminProducts(
       {
         q: searchQuery || undefined,
+        category: categoryFilter || undefined,
+        subcategory: subcategoryFilter || undefined,
         isAvailable,
         page,
         limit,
@@ -91,7 +105,7 @@ export function AdminProductsPage() {
       });
 
     return () => controller.abort();
-  }, [availabilityFilter, page, searchQuery, reloadKey]);
+  }, [availabilityFilter, categoryFilter, subcategoryFilter, page, searchQuery, reloadKey]);
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,6 +160,7 @@ export function AdminProductsPage() {
           slug: form.slug.trim() || undefined,
           sku: form.sku.trim() || null,
           category: form.category,
+          subcategory: form.subcategory || null,
           conditionType: form.conditionType,
           factoryName: form.factoryName.trim() || null,
           colorway: form.colorway.trim() || null,
@@ -165,6 +180,7 @@ export function AdminProductsPage() {
           slug: form.slug.trim() || undefined,
           sku: form.sku.trim() || null,
           category: form.category,
+          subcategory: form.subcategory || null,
           conditionType: form.conditionType,
           factoryName: form.factoryName.trim() || null,
           colorway: form.colorway.trim() || null,
@@ -356,24 +372,63 @@ export function AdminProductsPage() {
           </button>
         </form>
 
-        <div className="flex items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 text-xs">
-          {(["all", "available", "archived"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => {
-                setAvailabilityFilter(option);
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Filter by category"
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value as ProductCategory | "");
+              setSubcategoryFilter("");
+              setPage(1);
+            }}
+            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700"
+          >
+            <option value="">All categories</option>
+            {PRODUCT_CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {formatCategory(category)}
+              </option>
+            ))}
+          </select>
+
+          {categoryFilter && (
+            <select
+              aria-label="Filter by subcategory"
+              value={subcategoryFilter}
+              onChange={(e) => {
+                setSubcategoryFilter(e.target.value as ProductSubcategory | "");
                 setPage(1);
               }}
-              className={`rounded-md px-2.5 py-1 font-medium capitalize ${
-                availabilityFilter === option
-                  ? "bg-neutral-900 text-white"
-                  : "text-neutral-700 hover:bg-neutral-100"
-              }`}
+              className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700"
             >
-              {option}
-            </button>
-          ))}
+              <option value="">All {formatCategory(categoryFilter)}</option>
+              {PRODUCT_SUBCATEGORIES_BY_CATEGORY[categoryFilter].map((subcategory) => (
+                <option key={subcategory} value={subcategory}>
+                  {formatSubcategory(subcategory)}
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div className="flex items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 text-xs">
+            {(["all", "available", "archived"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  setAvailabilityFilter(option);
+                  setPage(1);
+                }}
+                className={`rounded-md px-2.5 py-1 font-medium capitalize ${
+                  availabilityFilter === option
+                    ? "bg-neutral-900 text-white"
+                    : "text-neutral-700 hover:bg-neutral-100"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -443,8 +498,15 @@ export function AdminProductsPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-neutral-700">
-                        <span className="capitalize">{product.category}</span> ·{" "}
-                        {formatConditionType(product.conditionType)}
+                        <div>
+                          {formatCategory(product.category)}
+                          {product.subcategory
+                            ? ` · ${formatSubcategory(product.subcategory)}`
+                            : ""}
+                        </div>
+                        <div className="text-neutral-500">
+                          {formatConditionType(product.conditionType)}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-neutral-600">
                         <div>{product.factoryName ?? "—"}</div>

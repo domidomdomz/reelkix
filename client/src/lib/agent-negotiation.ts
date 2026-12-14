@@ -222,7 +222,7 @@ reelkix is a mobile-friendly sneaker and apparel shop web application. Customers
 
 ## Key Features
 
-- **Browse Catalogue** (\`/\`): Search and filter sneakers and apparel by category, condition, brand, and price.
+- **Browse Catalogue** (\`/\`): Search and filter sneakers and apparel by category, subcategory, condition, brand, and price.
 - **AI Vision Scan** (\`/scan\`): Upload or capture a photo to match against the reelkix catalogue and generate an instant quotation.
 - **Shareable Quotations** (\`/q/:code\`): View any quotation by its unique \`RKX-\` code and QR code, or request a manual quote for unmatched items.
 

@@ -1,9 +1,15 @@
 import {
   CONDITION_TYPES,
   PRODUCT_CATEGORIES,
+  PRODUCT_SUBCATEGORIES_BY_CATEGORY,
   type Product,
+  type ProductSubcategory,
 } from "@reelkix/shared";
-import { formatConditionType } from "../lib/format";
+import {
+  formatCategory,
+  formatConditionType,
+  formatSubcategory,
+} from "../lib/format";
 
 export interface ProductFormState {
   name: string;
@@ -11,6 +17,7 @@ export interface ProductFormState {
   slug: string;
   sku: string;
   category: Product["category"];
+  subcategory: ProductSubcategory | "";
   conditionType: Product["conditionType"];
   factoryName: string;
   colorway: string;
@@ -25,7 +32,8 @@ export const EMPTY_PRODUCT_FORM: ProductFormState = {
   brand: "",
   slug: "",
   sku: "",
-  category: "shoes",
+  category: "footwear",
+  subcategory: "",
   conditionType: "replica",
   factoryName: "",
   colorway: "",
@@ -115,13 +123,44 @@ export function AdminProductFormFields({
           id={`${idPrefix}-category`}
           value={form.category}
           onChange={(e) =>
-            onChange({ ...form, category: e.target.value as Product["category"] })
+            onChange({
+              ...form,
+              category: e.target.value as Product["category"],
+              subcategory: "",
+            })
           }
           className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
         >
           {PRODUCT_CATEGORIES.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {formatCategory(item)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label
+          htmlFor={`${idPrefix}-subcategory`}
+          className="block text-xs font-medium text-neutral-700"
+        >
+          Subcategory (optional)
+        </label>
+        <select
+          id={`${idPrefix}-subcategory`}
+          value={form.subcategory}
+          onChange={(e) =>
+            onChange({
+              ...form,
+              subcategory: e.target.value as ProductSubcategory | "",
+            })
+          }
+          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm"
+        >
+          <option value="">None</option>
+          {PRODUCT_SUBCATEGORIES_BY_CATEGORY[form.category].map((item) => (
+            <option key={item} value={item}>
+              {formatSubcategory(item)}
             </option>
           ))}
         </select>

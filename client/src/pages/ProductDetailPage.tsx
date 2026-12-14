@@ -3,7 +3,12 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { PreferredSizeField } from "../components/PreferredSizeField";
 import { useProduct } from "../hooks/useProducts";
 import { createQuotationFromProduct } from "../lib/api";
-import { formatConditionType, formatPrice } from "../lib/format";
+import {
+  formatCategory,
+  formatConditionType,
+  formatPrice,
+  formatSubcategory,
+} from "../lib/format";
 
 export function ProductDetailPage() {
   const { id = "" } = useParams();
@@ -55,7 +60,13 @@ export function ProductDetailPage() {
         <dt className="text-neutral-500">Size range</dt>
         <dd>{product.sizeRange ?? "Not specified"}</dd>
         <dt className="text-neutral-500">Category</dt>
-        <dd className="capitalize">{product.category.replace("_", " ")}</dd>
+        <dd>{formatCategory(product.category)}</dd>
+        {product.subcategory && (
+          <>
+            <dt className="text-neutral-500">Subcategory</dt>
+            <dd>{formatSubcategory(product.subcategory)}</dd>
+          </>
+        )}
       </dl>
       <p className="text-2xl font-bold">{formatPrice(product.priceCents, product.currency)}</p>
       <PreferredSizeField
