@@ -2,7 +2,7 @@ import { visionResultSchema, type VisionResult } from "@reelkix/shared";
 import type { VisionIdentifyInput, VisionProvider } from "./vision.provider.js";
 
 const DEFAULT_MOCK_RESULT: VisionResult = {
-  category: "shoes",
+  category: "footwear",
   brand: "Vantor",
   modelName: "Hoop Pro",
   colorway: "Red/White",

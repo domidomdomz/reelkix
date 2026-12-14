@@ -26,6 +26,7 @@ function toPublicProduct(row: ProductRow): Product {
     name: row.name,
     brand: row.brand,
     category: row.category,
+    subcategory: (row.subcategory as Product["subcategory"]) ?? null,
     conditionType: row.conditionType,
     factoryName: row.factoryName,
     colorway: row.colorway,

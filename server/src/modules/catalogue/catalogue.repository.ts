@@ -22,6 +22,7 @@ export function buildProductFilters(query: ProductListQuery): SQL[] {
     if (searchCondition) filters.push(searchCondition);
   }
   if (query.category) filters.push(eq(products.category, query.category));
+  if (query.subcategory) filters.push(eq(products.subcategory, query.subcategory));
   if (query.conditionType) filters.push(eq(products.conditionType, query.conditionType));
   if (query.brand) filters.push(sql`lower(${products.brand}) = lower(${query.brand})`);
   if (query.minPriceCents !== undefined) filters.push(gte(products.priceCents, query.minPriceCents));

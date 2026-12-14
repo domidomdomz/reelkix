@@ -1,4 +1,5 @@
 import {
+  isValidSubcategoryForCategory,
   slugifyProductName,
   type AdminProductListQuery,
   type CreateProductInput,
@@ -20,6 +21,15 @@ export class AdminProductConflictError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "AdminProductConflictError";
+  }
+}
+
+export class AdminProductValidationError extends Error {
+  readonly statusCode = 400;
+
+  constructor(message: string) {
+    super(message);
+    this.name = "AdminProductValidationError";
   }
 }
 
@@ -48,6 +58,7 @@ function toProduct(row: ProductRow): Product {
     name: row.name,
     brand: row.brand,
     category: row.category,
+    subcategory: (row.subcategory as Product["subcategory"]) ?? null,
     conditionType: row.conditionType,
     factoryName: row.factoryName,
     colorway: row.colorway,
@@ -83,6 +94,7 @@ function buildAdminProductFilters(query: AdminProductListQuery): SQL[] {
     if (searchCondition) filters.push(searchCondition);
   }
   if (query.category) filters.push(eq(products.category, query.category));
+  if (query.subcategory) filters.push(eq(products.subcategory, query.subcategory));
   if (query.conditionType) filters.push(eq(products.conditionType, query.conditionType));
   if (query.brand) filters.push(sql`lower(${products.brand}) = lower(${query.brand})`);
 
@@ -175,6 +187,7 @@ export function createAdminProductsService(
             name: input.name,
             brand: input.brand,
             category: input.category,
+            subcategory: input.subcategory ?? null,
             conditionType: input.conditionType,
             factoryName: input.factoryName ?? null,
             colorway: input.colorway ?? null,
@@ -200,6 +213,38 @@ export function createAdminProductsService(
       const updates: Partial<typeof products.$inferInsert> = {
         updatedAt: new Date(),
       };
+
+      if (input.category !== undefined || input.subcategory !== undefined) {
+        const [existing] = await db
+          .select()
+          .from(products)
+          .where(eq(products.id, id))
+          .limit(1);
+        if (!existing) {
+          return null;
+        }
+
+        const nextCategory = input.category ?? existing.category;
+        if (input.subcategory !== undefined) {
+          if (
+            input.subcategory !== null &&
+            !isValidSubcategoryForCategory(nextCategory, input.subcategory)
+          ) {
+            throw new AdminProductValidationError(
+              `Subcategory "${input.subcategory}" is not valid for category "${nextCategory}"`,
+            );
+          }
+          updates.subcategory = input.subcategory;
+        } else if (input.category !== undefined && existing.subcategory !== null) {
+          const existingSubcategory = existing.subcategory as Product["subcategory"];
+          if (
+            existingSubcategory !== null &&
+            !isValidSubcategoryForCategory(nextCategory, existingSubcategory)
+          ) {
+            updates.subcategory = null;
+          }
+        }
+      }
 
       if (input.slug !== undefined) updates.slug = input.slug;
       if (input.sku !== undefined) updates.sku = input.sku;

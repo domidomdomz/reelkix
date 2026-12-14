@@ -98,6 +98,8 @@ export function registerAdminQuotationRoutes(
           name: resolvedName,
           brand: resolvedBrand,
           category: input.category ?? prefill.category,
+          subcategory:
+            input.subcategory !== undefined ? input.subcategory : prefill.subcategory,
           conditionType: input.conditionType ?? prefill.conditionType,
           factoryName:
             input.factoryName !== undefined ? input.factoryName : prefill.factoryName,

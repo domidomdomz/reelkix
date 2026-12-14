@@ -3,7 +3,7 @@ Analyze the provided image and identify the item.
 
 Respond with ONLY a valid JSON object matching this exact schema (no markdown, no code fences, no extra keys):
 {
-  "category": "shoes" | "shirts" | "pants" | "sunglasses" | "apparel_other",
+  "category": "footwear" | "tops" | "bottoms" | "other_apparels",
   "brand": "string (non-empty brand name, e.g. Nike, Adidas, Vantor)",
   "modelName": "string (non-empty model name, e.g. Air Jordan 1 High, Hoop Pro)",
   "colorway": "string or null (primary colorway description, e.g. Red/White, or null if unclear)",
