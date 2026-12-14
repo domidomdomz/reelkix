@@ -48,6 +48,7 @@ export const products = pgTable(
     name: text("name").notNull(),
     brand: text("brand").notNull(),
     category: productCategoryEnum("category").notNull(),
+    subcategory: text("subcategory"),
     conditionType: conditionTypeEnum("condition_type").notNull(),
     factoryName: text("factory_name"),
     colorway: text("colorway"),

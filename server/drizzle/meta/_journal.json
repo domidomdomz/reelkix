@@ -50,6 +50,13 @@
       "when": 1797004736058,
       "tag": "0006_curved_whistler",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797257454847,
+      "tag": "0007_tidy_scrambler",
+      "breakpoints": true
     }
   ]
 }
