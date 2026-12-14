@@ -10,14 +10,15 @@
       document.documentElement.classList.add("js");
     </script>
     <style>
-      html.js #root > main {
+      /* Only hide the static pre-React fallback — not the SPA <main>. */
+      html.js #nojs-fallback {
         display: none !important;
       }
     </style>
   </head>
   <body class="bg-neutral-50 text-neutral-900">
     <div id="root">
-      <main>
+      <main id="nojs-fallback">
         <h1>reelkix — Sneaker &amp; Apparel Catalogue and AI Vision Quotations</h1>
         <p>
           reelkix is a mobile-friendly sneaker and apparel shop catalogue. Browse available
