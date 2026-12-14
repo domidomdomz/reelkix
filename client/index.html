@@ -3,10 +3,67 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Browse the reelkix sneaker and apparel catalogue, identify items with AI Vision, and generate shareable quotations with unique IDs and QR codes." />
     <title>reelkix</title>
+    <!-- Hide static #root content before React mounts so JS users don't flash it. -->
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <style>
+      html.js #root > main {
+        display: none !important;
+      }
+    </style>
   </head>
   <body class="bg-neutral-50 text-neutral-900">
-    <div id="root"></div>
+    <div id="root">
+      <main>
+        <h1>reelkix — Sneaker &amp; Apparel Catalogue and AI Vision Quotations</h1>
+        <p>
+          reelkix is a mobile-friendly sneaker and apparel shop catalogue. Browse available
+          sneakers and streetwear, upload or capture a photo of an item to identify it with AI
+          Vision, and generate a shareable quotation with a unique reference code and QR code to
+          send directly to reelkix social media accounts.
+        </p>
+
+        <section>
+          <h2>Browse Catalogue</h2>
+          <p>
+            Explore the public catalogue of sneakers and apparel with transparent pricing, brand
+            and category filters, condition details, and instant quotation generation for any
+            listed product.
+          </p>
+        </section>
+
+        <section>
+          <h2>AI Vision Scan</h2>
+          <p>
+            Have a photo of a sneaker or apparel piece? Use the
+            <a href="/scan">AI Vision Scan</a> tool to upload or capture an image. reelkix
+            identifies the item, matches it against the catalogue, and prepares a quotation or
+            manual quote request when no exact match is listed.
+          </p>
+        </section>
+
+        <section>
+          <h2>Shareable Quotations</h2>
+          <p>
+            Every quotation receives a unique <code>RKX-</code> reference code and scannable QR
+            code with snapshotted product details and pricing so customers and shop staff can
+            verify quotes reliably at any time.
+          </p>
+        </section>
+
+        <section>
+          <h2>Public API</h2>
+          <p>
+            Automated agents and integrations can inspect the full machine-readable API contract
+            in the <a href="/openapi.json">OpenAPI 3.1 specification</a> or read the
+            <a href="/llms.txt">llms.txt overview</a> for endpoint discovery and usage guidance.
+          </p>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
