@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="reelkix API Developer Portal: quickstart guides, OpenAPI 3.1 specification, live sandbox endpoints, authentication, and versioning policy."
+    />
+    <title>reelkix API — Developer Portal &amp; Documentation</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.6;
+        color: #171717;
+        background: #fafafa;
+        margin: 0;
+        padding: 0;
+      }
+      header {
+        background: #ffffff;
+        border-bottom: 1px solid #e5e5e5;
+        padding: 1rem 1.5rem;
+      }
+      header nav {
+        max-width: 56rem;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+      header a {
+        color: #171717;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      main {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+      }
+      h1 {
+        font-size: 2rem;
+        margin-top: 0;
+      }
+      h2 {
+        margin-top: 2rem;
+        border-bottom: 1px solid #e5e5e5;
+        padding-bottom: 0.35rem;
+      }
+      pre {
+        background: #171717;
+        color: #f5f5f5;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        overflow-x: auto;
+        font-size: 0.9rem;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      .links a {
+        margin-right: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/">reelkix</a>
+        <div class="links">
+          <a href="/">Catalogue</a>
+          <a href="/scan">AI Vision Scan</a>
+          <a href="/openapi.json">OpenAPI 3.1</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="https://github.com/domidomdomz/reelkix">GitHub</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <h1>reelkix API — Developer Portal &amp; Documentation</h1>
+      <p>
+        Build integrations and AI agents on top of the <strong>reelkix Public API</strong>. Browse
+        the sneaker and apparel catalogue, identify items from photos via AI Vision, and create or
+        look up shareable <code>RKX-...</code> quotations over standard JSON HTTP endpoints.
+      </p>
+
+      <h2>Quickstart</h2>
+      <p>
+        Base URL: <code>https://reelkix.vercel.app</code>. All public endpoints return structured
+        JSON (including error objects with <code>error</code>, <code>message</code>, and
+        <code>hint</code> fields).
+      </p>
+      <pre><code># 1. Check API liveness
+curl -sS https://reelkix.vercel.app/api/health
+
+# 2. Search the sneaker &amp; apparel catalogue
+curl -sS "https://reelkix.vercel.app/api/products?category=shoes&amp;limit=5"
+
+# 3. Create a shareable quotation from a product UUID
+curl -sS -X POST https://reelkix.vercel.app/api/quotations \
+  -H "Content-Type: application/json" \
+  -H "X-API-Version: 1" \
+  -d '{"productId":"&lt;product-uuid&gt;","preferredSize":"US 10"}'
+
+# 4. Look up a quotation by RKX code
+curl -sS https://reelkix.vercel.app/api/quotations/RKX-20261214-ABCD</code></pre>
+
+      <h2>Authentication &amp; API Keys</h2>
+      <p>
+        All public catalogue, quotation, and AI Vision scan endpoints are
+        <strong>open without an API key</strong>. No registration is required to read products,
+        create customer quotations, or scan images. Back-office administration endpoints under
+        <code>/api/admin/*</code> are restricted to authenticated staff sessions.
+      </p>
+
+      <h2>Live Sandbox Environment</h2>
+      <p>
+        You can test every public read and quotation workflow directly against the live production
+        sandbox at <code>https://reelkix.vercel.app/api</code>:
+      </p>
+      <ul>
+        <li>
+          <a href="/api/health"><code>GET /api/health</code></a> — Service liveness check
+        </li>
+        <li>
+          <a href="/api/products?limit=5"><code>GET /api/products?limit=5</code></a> — Sample
+          catalogue response
+        </li>
+        <li>
+          <a href="/openapi.json"><code>GET /openapi.json</code></a> — Full OpenAPI 3.1
+          specification
+        </li>
+        <li>
+          <a href="/.well-known/api-catalog"><code>GET /.well-known/api-catalog</code></a> — RFC
+          9727 API catalog linkset
+        </li>
+      </ul>
+
+      <h2>Versioning &amp; Deprecation Policy</h2>
+      <p>
+        reelkix uses header-based API versioning via <code>X-API-Version</code> (current version:
+        <code>1</code>). Clients may send <code>X-API-Version: 1</code> on any request; all API
+        responses echo <code>X-API-Version: 1</code>.
+      </p>
+      <p>
+        Before any breaking change or endpoint removal, reelkix emits standard RFC 8594
+        <code>Deprecation</code> and <code>Sunset</code> HTTP response headers with a minimum
+        <strong>90-day</strong> migration window and publishes migration notes in the
+        <a href="/openapi.json">OpenAPI specification</a> and <a href="/llms.txt">llms.txt</a>.
+      </p>
+    </main>
+  </body>
+</html>

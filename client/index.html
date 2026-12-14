@@ -4,7 +4,43 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Browse the reelkix sneaker and apparel catalogue, identify items with AI Vision, and generate shareable quotations with unique IDs and QR codes." />
-    <title>reelkix</title>
+    <meta name="keywords" content="reelkix, sneaker catalogue, apparel catalogue, AI vision sneaker identification, sneaker quotation API" />
+    <title>reelkix — Sneaker &amp; Apparel Catalogue and AI Vision Quotation API</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "reelkix",
+            "applicationCategory": "ShoppingApplication",
+            "operatingSystem": "Web",
+            "url": "https://reelkix.vercel.app",
+            "description": "Mobile-friendly sneaker and apparel catalogue with AI Vision item identification, shareable RKX quotations, and a public REST API.",
+            "keywords": "sneaker catalogue, apparel catalogue, AI vision sneaker identification, sneaker quotation API",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "PHP"
+            },
+            "sameAs": ["https://github.com/domidomdomz/reelkix"]
+          },
+          {
+            "@type": "Organization",
+            "name": "reelkix",
+            "url": "https://reelkix.vercel.app",
+            "description": "Sneaker and apparel shop offering an online catalogue, AI Vision photo identification, and shareable quotation codes.",
+            "knowsAbout": [
+              "sneaker catalogue",
+              "apparel catalogue",
+              "AI vision sneaker identification",
+              "sneaker quotation API"
+            ],
+            "sameAs": ["https://github.com/domidomdomz/reelkix"]
+          }
+        ]
+      }
+    </script>
     <!-- Hide static #root content before React mounts so JS users don't flash it. -->
     <script>
       document.documentElement.classList.add("js");
@@ -56,11 +92,14 @@
         </section>
 
         <section>
-          <h2>Public API</h2>
+          <h2>Public API &amp; Developer Portal</h2>
           <p>
-            Automated agents and integrations can inspect the full machine-readable API contract
-            in the <a href="/openapi.json">OpenAPI 3.1 specification</a> or read the
-            <a href="/llms.txt">llms.txt overview</a> for endpoint discovery and usage guidance.
+            Automated agents and integrations can explore the
+            <a href="/developers">reelkix API Developer Portal</a>, inspect the full
+            machine-readable contract in the
+            <a href="/openapi.json">OpenAPI 3.1 specification</a>, read the
+            <a href="/llms.txt">llms.txt overview</a>, or view the source code on
+            <a href="https://github.com/domidomdomz/reelkix">GitHub</a>.
           </p>
         </section>
       </main>

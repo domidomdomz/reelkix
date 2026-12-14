@@ -19,8 +19,10 @@ Do not use reelkix for online checkout, payment processing, or real-time warehou
 
 ## Discovery
 
+- [Developer Portal & API Docs](https://reelkix.vercel.app/developers): Quickstart guides, live sandbox endpoints, authentication, and versioning policy.
 - [OpenAPI 3.1 Specification](https://reelkix.vercel.app/openapi.json): Complete machine-readable description of all public API endpoints and schemas.
 - [API Catalog](https://reelkix.vercel.app/.well-known/api-catalog): RFC 9727 linkset pointing to the OpenAPI specification and documentation.
+- [GitHub Repository](https://github.com/domidomdomz/reelkix): Source code and documentation.
 
 ## Web Pages
 

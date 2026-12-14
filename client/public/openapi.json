@@ -4,7 +4,7 @@
     "title": "reelkix Public API",
     "version": "1.0.0",
     "summary": "Sneaker & apparel catalogue, AI Vision item identification, and shareable quotations API.",
-    "description": "Public HTTP API for reelkix, a sneaker and apparel shop. Supports browsing and filtering the product catalogue, identifying items from uploaded photos via AI Vision, and creating or looking up shareable RKX-... quotations."
+    "description": "Public HTTP API for reelkix, a sneaker and apparel shop. Supports browsing and filtering the product catalogue, identifying items from uploaded photos via AI Vision, and creating or looking up shareable RKX-... quotations.\n\nVersioning & Deprecation Policy: Requests may include the optional `X-API-Version` header (current version: `1`), and all responses echo `X-API-Version: 1`. Breaking changes or endpoint removals are announced with standard RFC 8594 `Deprecation` and `Sunset` response headers at least 90 days in advance."
   },
   "servers": [
     {
@@ -37,6 +37,11 @@
         "tags": ["Health"],
         "summary": "Check API liveness",
         "description": "Returns HTTP 200 when the API server is running and able to handle requests.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApiVersionHeader"
+          }
+        ],
         "responses": {
           "200": {
             "description": "API server is healthy.",
@@ -858,6 +863,19 @@
               "$ref": "#/components/schemas/ValidationIssue"
             }
           }
+        }
+      }
+    },
+    "parameters": {
+      "ApiVersionHeader": {
+        "name": "X-API-Version",
+        "in": "header",
+        "required": false,
+        "description": "Optional API version header. Defaults to version 1. Deprecated versions emit RFC 8594 Deprecation and Sunset headers with at least 90 days notice.",
+        "schema": {
+          "type": "string",
+          "enum": ["1"],
+          "default": "1"
         }
       }
     }

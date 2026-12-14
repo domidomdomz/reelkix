@@ -67,6 +67,12 @@ export function buildApp(options: AppOptions): FastifyInstance {
   });
   registerErrorHandler(app);
 
+  app.addHook("onSend", async (request, reply) => {
+    if (request.url.startsWith("/api")) {
+      reply.header("X-API-Version", "1");
+    }
+  });
+
   if (options.jwtSecret) {
     void app.register(cookie);
     void app.register(jwt, {

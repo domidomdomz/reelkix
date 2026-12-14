@@ -8,9 +8,10 @@ describe("GET /api/health", () => {
     await app.close();
   });
 
-  it("returns status ok", async () => {
+  it("returns status ok with X-API-Version header", async () => {
     const response = await app.inject({ method: "GET", url: "/api/health" });
     expect(response.statusCode).toBe(200);
+    expect(response.headers["x-api-version"]).toBe("1");
     expect(response.json()).toEqual({ status: "ok" });
   });
 

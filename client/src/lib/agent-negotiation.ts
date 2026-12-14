@@ -168,6 +168,7 @@ export function negotiateContentType(
 const EXACT_APP_ROUTES = new Set<string>([
   "/",
   "/scan",
+  "/developers",
   "/admin",
   "/admin/login",
   "/admin/quotations",
