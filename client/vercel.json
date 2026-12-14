@@ -21,6 +21,22 @@
       "destination": "https://reelkix-api.onrender.com/api/:path*"
     },
     {
+      "source": "/developers",
+      "destination": "/developers/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

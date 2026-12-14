@@ -28,6 +28,9 @@ Do not use reelkix for online checkout, payment processing, or real-time warehou
 
 - [Catalogue](https://reelkix.vercel.app/): Browse and filter sneakers and apparel. Supports `Accept: text/markdown`.
 - [AI Vision Scan](https://reelkix.vercel.app/scan): Upload or capture a photo to identify an item and receive a shareable quotation.
+- [About](https://reelkix.vercel.app/about): About reelkix, how the catalogue and AI Vision quotations work.
+- [Contact](https://reelkix.vercel.app/contact): Official reelkix social media channels (Facebook, Instagram, TikTok).
+- [Privacy Policy](https://reelkix.vercel.app/privacy): How reelkix handles uploaded photos, quotations, and operational logs.
 
 ## Public API Endpoints
 

@@ -104,9 +104,12 @@ describe("isKnownAppRoute", () => {
     expect(isKnownAppRoute("/q/RKX-20260101-ABCD?ref=ig")).toBe(true);
   });
 
-  it("allows API, assets, developers, and .well-known prefixes", () => {
+  it("allows API, assets, developers, trust pages, and .well-known prefixes", () => {
     expect(isKnownAppRoute("/developers")).toBe(true);
     expect(isKnownAppRoute("/developers/")).toBe(true);
+    expect(isKnownAppRoute("/about")).toBe(true);
+    expect(isKnownAppRoute("/contact")).toBe(true);
+    expect(isKnownAppRoute("/privacy")).toBe(true);
     expect(isKnownAppRoute("/api/health")).toBe(true);
     expect(isKnownAppRoute("/assets/index-123.js")).toBe(true);
     expect(isKnownAppRoute("/.well-known/api-catalog")).toBe(true);

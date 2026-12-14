@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RequireRole } from "./auth/RequireRole";
+import { PublicFooter } from "./components/PublicFooter";
 import { SocialIcon } from "./components/SocialIcon";
 import { SOCIAL_LINKS } from "./lib/social";
 import { CataloguePage } from "./pages/CataloguePage";
@@ -99,6 +100,7 @@ export function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
+        <PublicFooter />
       </AuthProvider>
     </BrowserRouter>
   );
