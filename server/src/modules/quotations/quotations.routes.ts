@@ -18,9 +18,11 @@ export function registerQuotationRoutes(
     const { productId, preferredSize } = createQuotationFromProductSchema.parse(request.body);
     const quotation = await service.createFromProduct(productId, preferredSize ?? null);
     if (!quotation) {
-      return reply
-        .status(404)
-        .send({ error: "NOT_FOUND", message: "Product not found" });
+      return reply.status(404).send({
+        error: "NOT_FOUND",
+        message: "Product not found",
+        hint: "Verify the productId UUID via GET /api/products before creating a quotation.",
+      });
     }
     return reply.status(201).send(quotation);
   });
@@ -29,9 +31,11 @@ export function registerQuotationRoutes(
     const { code } = codeParamsSchema.parse(request.params);
     const quotation = await service.getByCode(code);
     if (!quotation) {
-      return reply
-        .status(404)
-        .send({ error: "NOT_FOUND", message: "Quotation not found" });
+      return reply.status(404).send({
+        error: "NOT_FOUND",
+        message: "Quotation not found",
+        hint: "Check the quotation code (e.g. RKX-...) or create a new quotation via POST /api/quotations or POST /api/vision/scan.",
+      });
     }
     return quotation;
   });
@@ -44,9 +48,11 @@ export function registerQuotationRoutes(
       preferredSize: preferredSize ?? null,
     });
     if (!quotation) {
-      return reply
-        .status(404)
-        .send({ error: "NOT_FOUND", message: "Quotation not found" });
+      return reply.status(404).send({
+        error: "NOT_FOUND",
+        message: "Quotation not found",
+        hint: "Check the quotation code (e.g. RKX-...) via GET /api/quotations/{code}.",
+      });
     }
     return quotation;
   });

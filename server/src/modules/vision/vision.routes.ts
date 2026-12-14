@@ -59,6 +59,7 @@ export function registerVisionRoutes(
           return reply.status(400).send({
             error: "VALIDATION_ERROR",
             message: "Expected multipart/form-data request",
+            hint: 'Send a multipart/form-data request with an "image" file field (JPEG, PNG, or WebP, max 5 MB).',
           });
         }
 
@@ -67,6 +68,7 @@ export function registerVisionRoutes(
           return reply.status(400).send({
             error: "VALIDATION_ERROR",
             message: 'Missing "image" file field',
+            hint: 'Attach the photo under the multipart form field named "image".',
           });
         }
 
@@ -75,6 +77,7 @@ export function registerVisionRoutes(
           return reply.status(400).send({
             error: "VALIDATION_ERROR",
             message: "Uploaded image is empty",
+            hint: "Upload a non-empty JPEG, PNG, or WebP image file (max 5 MB).",
           });
         }
 
@@ -83,6 +86,7 @@ export function registerVisionRoutes(
           return reply.status(400).send({
             error: "VALIDATION_ERROR",
             message: "Uploaded file must be a valid JPEG, PNG, or WebP image",
+            hint: "Convert or re-export the photo as JPEG, PNG, or WebP before uploading.",
           });
         }
 

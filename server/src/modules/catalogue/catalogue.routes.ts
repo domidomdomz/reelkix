@@ -15,7 +15,11 @@ export function registerCatalogueRoutes(app: FastifyInstance, service: Catalogue
     const { id } = idParamsSchema.parse(request.params);
     const product = await service.getProduct(id);
     if (!product) {
-      return reply.status(404).send({ error: "NOT_FOUND", message: "Product not found" });
+      return reply.status(404).send({
+        error: "NOT_FOUND",
+        message: "Product not found",
+        hint: "Verify the product UUID or list available products via GET /api/products.",
+      });
     }
     return product;
   });
