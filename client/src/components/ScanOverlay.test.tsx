@@ -25,5 +25,6 @@ describe("ScanOverlay", () => {
     const html = renderToStaticMarkup(<ScanOverlay progress={0.5} reducedMotion />);
     expect(html).toContain('data-reduced-motion="true"');
     expect(html).not.toContain("scan-beam-animate");
+    expect(html).not.toContain("scan-mark-radiate");
   });
 });

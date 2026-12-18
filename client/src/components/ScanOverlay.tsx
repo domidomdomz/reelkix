@@ -206,10 +206,13 @@ export function ScanOverlay({
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <div
           className={[
-            "scan-mark-radiate relative h-12 w-12 overflow-hidden rounded-[28%] sm:h-14 sm:w-14",
+            !reducedMotion && "scan-mark-radiate",
+            "relative h-12 w-12 overflow-hidden rounded-[28%] sm:h-14 sm:w-14",
             "bg-gradient-to-br from-[#00cbd7] via-[#8682ff] to-[#fc60b1]",
             "shadow-[0_3px_14px_#07132770,inset_0_0_0_1px_#ffffff80]",
-          ].join(" ")}
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           <img
             src="/reelkix-mark.svg"
