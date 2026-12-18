@@ -19,3 +19,6 @@ coverage/
 
 # Local dev uploads
 uploads/
+
+# Git worktrees (local isolated checkouts)
+.worktrees/

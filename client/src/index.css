@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+@keyframes reelkix-scan-sweep {
+  0% {
+    top: 6%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+@keyframes reelkix-scan-radiate {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.scan-beam-animate {
+  animation: reelkix-scan-sweep 1.25s ease-in-out infinite;
+}
+
+.scan-mark-radiate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  animation: reelkix-scan-radiate 1.25s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-beam-animate {
+    animation: none;
+  }
+
+  .scan-mark-radiate::before {
+    animation: none;
+    opacity: 0;
+  }
+}
