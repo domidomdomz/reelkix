@@ -96,13 +96,35 @@ function resolveStatus(row: QuotationRow, now: Date): QuotationStatus {
   return row.status;
 }
 
+const LEGACY_CATEGORY_MAP: Record<string, string> = {
+  shoes: "footwear",
+  shirts: "tops",
+  pants: "bottoms",
+  apparel_other: "other_apparels",
+  sunglasses: "other_apparels",
+};
+
+function parseStoredAiResult(raw: unknown): VisionResult | null {
+  if (raw === null) return null;
+  if (typeof raw === "object" && raw !== null && "category" in raw) {
+    const category = (raw as { category?: unknown }).category;
+    if (typeof category === "string" && category in LEGACY_CATEGORY_MAP) {
+      return visionResultSchema.parse({
+        ...raw,
+        category: LEGACY_CATEGORY_MAP[category],
+      });
+    }
+  }
+  return visionResultSchema.parse(raw);
+}
+
 function toPublicQuotation(row: QuotationRow, now: Date): QuotationPublic {
   return {
     code: row.code,
     status: resolveStatus(row, now),
     source: row.source,
     customerImageUrl: row.customerImageUrl,
-    aiResult: row.aiResult === null ? null : visionResultSchema.parse(row.aiResult),
+    aiResult: parseStoredAiResult(row.aiResult),
     quotedModelName: row.quotedModelName,
     quotedFactoryName: row.quotedFactoryName,
     quotedPriceCents: row.quotedPriceCents,

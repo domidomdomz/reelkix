@@ -227,4 +227,36 @@ describe("quotations service", () => {
     const requestedWithoutInput = await service.requestManualQuote(created.code);
     expect(requestedWithoutInput?.preferredSize).toBe("US 10");
   });
+
+  it("normalizes legacy pre-0007 aiResult categories when reading quotations", async () => {
+    await ctx.db.insert(quotations).values([
+      {
+        code: "RKX-LEG01",
+        status: "PENDING_QUOTE",
+        source: "AI_SCAN",
+        customerImageUrl: "https://example.com/legacy-shoes.jpg",
+        aiResult: { ...SAMPLE_AI_RESULT, category: "shoes" },
+      },
+      {
+        code: "RKX-LEG02",
+        status: "PENDING_QUOTE",
+        source: "AI_SCAN",
+        customerImageUrl: "https://example.com/legacy-sunglasses.jpg",
+        aiResult: { ...SAMPLE_AI_RESULT, category: "sunglasses" },
+      },
+    ]);
+
+    const listed = await service.listForAdmin({
+      status: "PENDING_QUOTE",
+      limit: 50,
+      offset: 0,
+    });
+    expect(listed.total).toBe(2);
+    const byCode = new Map(listed.items.map((item) => [item.code, item]));
+    expect(byCode.get("RKX-LEG01")?.aiResult?.category).toBe("footwear");
+    expect(byCode.get("RKX-LEG02")?.aiResult?.category).toBe("other_apparels");
+
+    const single = await service.getByCode("RKX-LEG01");
+    expect(single?.aiResult?.category).toBe("footwear");
+  });
 });
