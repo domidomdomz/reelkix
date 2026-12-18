@@ -11,7 +11,7 @@ describe("ScanOverlay", () => {
     expect(html).toContain('data-testid="scan-bracket"');
     expect(html).toContain('data-testid="scan-beam"');
     expect(html).toContain('data-testid="scan-ring"');
-    expect(html).toContain('src="/reelkix-mark.svg"');
+    expect(html).toContain('src="/reelkix-mark.png"');
     expect(html).toContain('aria-hidden="true"');
   });
 
