@@ -1,16 +1,12 @@
-import type { ConfidenceLevel, ScanResponse } from "@reelkix/shared";
+import type { ConfidenceLevel } from "@reelkix/shared";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { PreferredSizeField } from "../components/PreferredSizeField";
+import { ScanOverlay } from "../components/ScanOverlay";
 import { useCamera } from "../hooks/useCamera";
 import { requestManualQuotation, scanImage } from "../lib/api";
 import { compressImage } from "../lib/image-compress";
-
-type ScanState =
-  | { status: "idle" }
-  | { status: "scanning" }
-  | { status: "ready"; data: ScanResponse }
-  | { status: "error"; message: string };
+import { beginScanSuccess, finishScanSuccess, type ScanState } from "./scan-state";
 
 const CONFIDENCE_STYLES: Record<ConfidenceLevel, string> = {
   high: "bg-emerald-100 text-emerald-800",
@@ -50,7 +46,7 @@ export function ScanPage() {
     try {
       const compressed = await compressImage(blob, 1280);
       const result = await scanImage(compressed);
-      setScanState({ status: "ready", data: result });
+      setScanState(beginScanSuccess(result));
     } catch (err: unknown) {
       setScanState({
         status: "error",
@@ -201,13 +197,28 @@ export function ScanPage() {
 
       {previewUrl && (
         <div className="space-y-3">
-          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
+          <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
             <img
               src={previewUrl}
               alt="Captured item preview"
               className="max-h-96 w-full object-contain"
             />
+            {(scanState.status === "scanning" || scanState.status === "completing") && (
+              <ScanOverlay
+                completing={scanState.status === "completing"}
+                onComplete={() => {
+                  setScanState((prev) => finishScanSuccess(prev) ?? prev);
+                }}
+              />
+            )}
           </div>
+
+          {(scanState.status === "scanning" || scanState.status === "completing") && (
+            <p role="status" className="text-sm text-neutral-600">
+              Identifying item…
+            </p>
+          )}
+
           <div className="flex flex-wrap gap-3">
             {selectedBlob && scanState.status === "error" && (
               <button
@@ -227,12 +238,6 @@ export function ScanPage() {
             </button>
           </div>
         </div>
-      )}
-
-      {scanState.status === "scanning" && (
-        <p role="status" className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
-          Identifying item…
-        </p>
       )}
 
       {scanState.status === "error" && (
