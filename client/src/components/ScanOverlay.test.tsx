@@ -4,7 +4,9 @@ import { ScanOverlay } from "./ScanOverlay";
 
 describe("ScanOverlay", () => {
   it("renders brackets, beam, ring, mark, and status region hooks", () => {
-    const html = renderToStaticMarkup(<ScanOverlay progress={0.45} reducedMotion />);
+    const html = renderToStaticMarkup(
+      <ScanOverlay progress={0.45} reducedMotion={false} />,
+    );
     expect(html).toContain('data-testid="scan-overlay"');
     expect(html).toContain('data-testid="scan-bracket"');
     expect(html).toContain('data-testid="scan-beam"');
@@ -24,6 +26,7 @@ describe("ScanOverlay", () => {
   it("hides the moving beam under reduced motion", () => {
     const html = renderToStaticMarkup(<ScanOverlay progress={0.5} reducedMotion />);
     expect(html).toContain('data-reduced-motion="true"');
+    expect(html).not.toContain('data-testid="scan-beam"');
     expect(html).not.toContain("scan-beam-animate");
     expect(html).not.toContain("scan-mark-radiate");
   });

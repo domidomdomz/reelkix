@@ -133,20 +133,17 @@ export function ScanOverlay({
           />
         ))}
 
-        <div
-          data-testid="scan-beam"
-          className={[
-            "absolute right-[6%] left-[6%] h-0.5 rounded-full",
-            !reducedMotion && "scan-beam-animate",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          style={{
-            background:
-              "linear-gradient(90deg, #48f6ff 0%, #b6adff 50%, #ff78c6 100%)",
-            boxShadow: "0 0 16px #48f6ffaa, 0 -12px 28px 4px #75d5ff55",
-          }}
-        />
+        {!reducedMotion && (
+          <div
+            data-testid="scan-beam"
+            className="scan-beam-animate absolute right-[6%] left-[6%] h-0.5 rounded-full"
+            style={{
+              background:
+                "linear-gradient(90deg, #48f6ff 0%, #b6adff 50%, #ff78c6 100%)",
+              boxShadow: "0 0 16px #48f6ffaa, 0 -12px 28px 4px #75d5ff55",
+            }}
+          />
+        )}
       </div>
 
       <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
@@ -207,19 +204,25 @@ export function ScanOverlay({
         <div
           className={[
             !reducedMotion && "scan-mark-radiate",
-            "relative h-12 w-12 overflow-hidden rounded-[28%] sm:h-14 sm:w-14",
-            "bg-gradient-to-br from-[#00cbd7] via-[#8682ff] to-[#fc60b1]",
-            "shadow-[0_3px_14px_#07132770,inset_0_0_0_1px_#ffffff80]",
+            "relative h-12 w-12 rounded-[28%] sm:h-14 sm:w-14",
           ]
             .filter(Boolean)
             .join(" ")}
         >
-          <img
-            src="/reelkix-mark.svg"
-            alt=""
-            className="h-full w-full object-contain p-2"
-            draggable={false}
-          />
+          <div
+            className={[
+              "relative h-full w-full overflow-hidden rounded-[28%]",
+              "bg-gradient-to-br from-[#00cbd7] via-[#8682ff] to-[#fc60b1]",
+              "shadow-[0_3px_14px_#07132770,inset_0_0_0_1px_#ffffff80]",
+            ].join(" ")}
+          >
+            <img
+              src="/reelkix-mark.svg"
+              alt=""
+              className="h-full w-full object-contain p-2"
+              draggable={false}
+            />
+          </div>
         </div>
       </div>
     </div>
