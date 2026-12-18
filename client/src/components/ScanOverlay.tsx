@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import reelkixMarkUrl from "../assets/reelkix-mark.png";
 import {
   SCAN_COMPLETE_MS,
   SCAN_PROGRESS_HOLD,
@@ -216,7 +217,7 @@ export function ScanOverlay({
             ].join(" ")}
           >
             <img
-              src="/reelkix-mark.png"
+              src={reelkixMarkUrl}
               alt=""
               className="h-full w-full object-cover"
               draggable={false}
